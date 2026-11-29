@@ -485,14 +485,14 @@
     query, orderBy, limit, onSnapshot, arrayUnion, arrayRemove, increment, serverTimestamp, writeBatch
   } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-  // ⚠️ ఇక్కడ మీ Firebase Config పేస్ట్ చేయండి:
   const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
+    apiKey: "AIzaSyDVYqV01-O0gjhWC-ynTO_vHQ9_2_Vtuzc",
+    authDomain: "kavikoo.firebaseapp.com",
+    projectId: "kavikoo",
+    storageBucket: "kavikoo.firebasestorage.app",
+    messagingSenderId: "91248759505",
+    appId: "1:91248759505:web:ecc5ad90b66cbf6af82bf0",
+    measurementId: "G-HKDHLLZ50M"
   };
 
   const app = initializeApp(firebaseConfig);
@@ -542,7 +542,6 @@
     }
   };
 
-  // Yellow Verified Tick SVG (10+ poems or 50+ followers)
   const VERIFIED_SVG = `<span class="verified-tick" title="Verified Poet">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="#FACD00">
       <circle cx="12" cy="12" r="10" fill="#FACD00"/>
@@ -550,7 +549,6 @@
     </svg>
   </span>`;
 
-  // State
   let uiLang = localStorage.getItem("kavikoo_lang") || "te";
   let isDark = localStorage.getItem("kavikoo_dark") === "1";
   let currentUser = null;
@@ -575,7 +573,6 @@
     setTimeout(() => t.style.display = "none", 2600);
   };
 
-  // Dark Mode Init
   function applyDarkMode() {
     document.body.classList.toggle("dark", isDark);
     document.getElementById("darkModeBtn").textContent = isDark ? "☀️" : "🌙";
@@ -587,7 +584,6 @@
   };
   applyDarkMode();
 
-  // Language Init
   function applyLanguage() {
     const dict = i18n[uiLang];
     document.getElementById("appTitle").textContent = dict.appTitle;
@@ -607,7 +603,6 @@
     applyLanguage();
   };
 
-  // Bottom Navigation
   function switchTab(tab) {
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     document.getElementById(`view-${tab}`).classList.add("active");
@@ -616,7 +611,6 @@
   }
   document.querySelectorAll(".nav-item").forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
 
-  // Auth
   document.getElementById("googleSignInBtn").onclick = () => signInWithPopup(auth, provider).catch(e => alert(e.message));
   document.getElementById("logoutBtn").onclick = () => signOut(auth);
 
@@ -678,7 +672,6 @@
     renderMyPoemsFeed();
   }
 
-  // Edit Profile
   document.getElementById("editProfileOpenBtn").onclick = () => {
     document.getElementById("editChannelName").value = myProfile.channelName || "";
     document.getElementById("editHandle").value = myProfile.handle || "";
@@ -704,7 +697,6 @@
     showToast(uiLang === "te" ? "ఛానల్ వివరాలు అప్డేట్ అయ్యాయి!" : "Profile updated!");
   };
 
-  // Multi-Page Composer
   const composerModal = document.getElementById("composerModal");
   const composerTextarea = document.getElementById("composerTextarea");
 
@@ -784,14 +776,12 @@
     switchTab("home");
   };
 
-  // Real-time Poems Feed
   onSnapshot(query(collection(db, "poems"), orderBy("createdAt", "desc"), limit(120)), (snap) => {
     allPoems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderAllFeeds();
     renderProfileView();
   });
 
-  // Filters
   document.getElementById("homeFilterBar").onclick = (e) => {
     if (!e.target.classList.contains("chip")) return;
     document.querySelectorAll("#homeFilterBar .chip").forEach(c => c.classList.remove("active"));
@@ -810,7 +800,6 @@
 
   document.getElementById("searchInput").oninput = () => renderCategoryFeed();
 
-  // Top Poets Strip
   function renderTopPoets() {
     const map = {};
     allPoems.forEach(p => {
@@ -974,10 +963,10 @@
     }).join("");
   }
 
-  // Quote Card Canvas Renderer (₹0 PNG Image Generator)
   function drawQuoteCard(poem, theme = "yellow") {
     const canvas = document.getElementById("quoteCanvas");
     const ctx = canvas.getContext("2d");
+    if (!ctx.roundRect) ctx.roundRect = function(x, y, w, h) { this.rect(x, y, w, h); };
     const W = 1080, H = 1080;
 
     const themes = {
@@ -987,20 +976,17 @@
     };
     const t = themes[theme] || themes.yellow;
 
-    // Background gradient
     const grad = ctx.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, t.bg1);
     grad.addColorStop(1, t.bg2);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    // Inner rounded card
     ctx.fillStyle = t.card;
     ctx.beginPath();
     ctx.roundRect(70, 70, W - 140, H - 140, 44);
     ctx.fill();
 
-    // Category pill
     ctx.fillStyle = t.badgeBg;
     ctx.beginPath();
     ctx.roundRect(130, 130, 230, 56, 28);
@@ -1010,7 +996,6 @@
     ctx.textAlign = "center";
     ctx.fillText(poem.category || "కవిత", 245, 168);
 
-    // Wrap & draw poem text (current page)
     const pages = poem.pages && poem.pages.length ? poem.pages : [poem.text || ""];
     const text = pages[poemPageState[poem.id] || 0] || "";
     ctx.fillStyle = t.text;
@@ -1042,7 +1027,6 @@
       y += lineHeight;
     });
 
-    // Divider
     ctx.strokeStyle = t.accent;
     ctx.globalAlpha = 0.25;
     ctx.lineWidth = 3;
@@ -1052,7 +1036,6 @@
     ctx.stroke();
     ctx.globalAlpha = 1;
 
-    // Poet Initial Avatar Circle
     const poetName = poem.authorName || "కవి";
     ctx.fillStyle = "#FACD00";
     ctx.beginPath();
@@ -1063,13 +1046,11 @@
     ctx.textAlign = "center";
     ctx.fillText(poetName.charAt(0).toUpperCase(), 170, H - 137);
 
-    // Poet Name
     ctx.fillStyle = t.text;
     ctx.textAlign = "left";
     ctx.font = "bold 34px 'Noto Sans Telugu', sans-serif";
     ctx.fillText(poetName, 228, H - 138);
 
-    // App Watermark
     ctx.fillStyle = t.accent;
     ctx.textAlign = "right";
     ctx.font = "bold 28px 'Noto Sans Telugu', sans-serif";
@@ -1096,6 +1077,7 @@
   document.getElementById("shareQuoteBtn").onclick = () => {
     const canvas = document.getElementById("quoteCanvas");
     canvas.toBlob(async (blob) => {
+      if (!blob) return;
       const file = new File([blob], "kavikoo-poem.png", { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: "KaviKoo Poem" }).catch(() => {});
@@ -1105,7 +1087,6 @@
     });
   };
 
-  // Global Click Handler
   document.addEventListener("click", async (e) => {
     const prevBtn = e.target.closest(".p-prev");
     const nextBtn = e.target.closest(".p-next");
@@ -1150,7 +1131,6 @@
       return;
     }
 
-    // Audio Voice Reading (TTS)
     const speakBtn = e.target.closest(".speak-btn");
     if (speakBtn) {
       if (!("speechSynthesis" in window)) return showToast("మీ బ్రౌజర్ లో వాయిస్ సపోర్ట్ లేదు.");
@@ -1175,7 +1155,6 @@
       return;
     }
 
-    // Open Quote Card Generator
     const quoteBtn = e.target.closest(".quote-btn");
     if (quoteBtn) {
       const p = allPoems.find(x => x.id === quoteBtn.dataset.pid);
