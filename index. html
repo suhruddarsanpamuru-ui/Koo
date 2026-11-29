@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FACD00" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>కవికూ (KaviKoo) - Poetry App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --koo: #FACD00;
+      --koo-dark: #E0B400;
+      --koo-soft: #FFFBEB;
+      --bg: #F3F4F6;
+      --outer-bg: #E5E7EB;
+      --card: #FFFFFF;
+      --text: #111827;
+      --text-body: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --danger: #EF4444;
+      --chip-bg: #FFFFFF;
+    }
+    body.dark {
+      --bg: #0F172A;
+      --outer-bg: #020617;
+      --card: #1E293B;
+      --text: #F8FAFC;
+      --text-body: #E2E8F0;
+      --muted: #94A3B8;
+      --border: #334155;
+      --koo-soft: #2D2612;
+      --chip-bg: #1E293B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Telugu', 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--outer-bg); color: var(--text); transition: background 0.2s, color 0.2s; }
+
+    /* Real Mobile App Shell */
+    .app-shell {
+      max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg);
+      position: relative; padding-bottom: 78px; box-shadow: 0 0 25px rgba(0,0,0,0.18);
+    }
+
+    /* Top App Header */
+    .app-header {
+      position: sticky; top: 0; z-index: 50; background: var(--card);
+      border-bottom: 2px solid var(--koo); padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 19px; color: var(--text); }
+    .koo-logo {
+      width: 34px; height: 34px; background: var(--koo); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(250,205,0,0.45);
+    }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-pill {
+      background: var(--koo-soft); border: 1px solid var(--koo); color: var(--text);
+      border-radius: 16px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Views */
+    .view { display: none; padding: 12px; }
+    .view.active { display: block; }
+
+    /* Chips & Search */
+    .chips-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--chip-bg); border: 1px solid var(--border); color: var(--text); padding: 6px 13px;
+      border-radius: 20px; font-size: 13px; white-space: nowrap; cursor: pointer; font-weight: 600;
+    }
+    .chip.active { background: var(--koo); border-color: var(--koo); color: #000; }
+
+    .search-box {
+      width: 100%; padding: 10px 14px; border-radius: 24px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 14px; outline: none; margin-bottom: 12px;
+    }
+    .search-box:focus { border-color: var(--koo); }
+
+    /* Cards */
+    .card {
+      background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px;
+      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    /* Poem Card */
+    .poem-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .author-link { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--koo); background: #475569; }
+    .author-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 4px; color: var(--text); }
+    .verified-tick { display: inline-flex; align-items: center; vertical-align: middle; }
+    .poem-sub { font-size: 11px; color: var(--muted); }
+    .follow-mini-btn {
+      background: var(--koo-soft); border: 1px solid var(--koo); color: var(--text);
+      padding: 4px 10px; border-radius: 14px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .follow-mini-btn.following { background: var(--bg); border-color: var(--border); color: var(--muted); }
+
+    .badges-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .badge { font-size: 11px; padding: 2px 9px; border-radius: 10px; font-weight: 600; }
+    .badge-cat { background: #FEF3C7; color: #92400E; }
+    .badge-lang { background: #E0F2FE; color: #075985; }
+
+    /* Multi-page poem reader */
+    .poem-text { font-size: 15.5px; line-height: 1.75; white-space: pre-wrap; margin-bottom: 10px; color: var(--text-body); }
+    .page-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg); padding: 6px 10px; border-radius: 10px; margin-bottom: 10px; font-size: 12px;
+    }
+    .page-nav button {
+      background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 3px 10px;
+      border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 12px;
+    }
+    .page-nav button:disabled { opacity: 0.4; cursor: default; }
+
+    .poem-actions {
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--border); padding-top: 10px; flex-wrap: wrap; gap: 4px;
+    }
+    .act-btn {
+      background: none; border: none; display: flex; align-items: center; gap: 4px;
+      font-size: 13px; color: var(--muted); cursor: pointer; padding: 4px 5px;
+    }
+    .act-btn.liked { color: #E11D48; font-weight: 700; }
+    .act-btn.saved { color: #D97706; font-weight: 700; }
+    .act-btn.speaking { color: #10B981; font-weight: 700; }
+
+    /* Comments */
+    .comments-box { display: none; margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 10px; }
+    .comments-box.open { display: block; }
+    .comment-form { display: flex; gap: 6px; margin-bottom: 8px; }
+    .comment-form input {
+      flex: 1; padding: 8px 12px; border-radius: 20px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 13px; outline: none;
+    }
+    .comment-item { background: var(--bg); padding: 7px 10px; border-radius: 10px; font-size: 12.5px; margin-bottom: 6px; color: var(--text-body); }
+
+    /* Top Poets Strip */
+    .top-poets-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
+    .top-poets-strip::-webkit-scrollbar { display: none; }
+    .poet-pill {
+      min-width: 108px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 8px; text-align: center; cursor: pointer;
+    }
+    .poet-pill img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--koo); object-fit: cover; margin-bottom: 4px; }
+    .poet-pill-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .poet-pill-stat { font-size: 10px; color: var(--muted); }
+
+    /* Categories Grid */
+    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .cat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; text-align: center; cursor: pointer; transition: 0.15s;
+    }
+    .cat-card.selected { border: 2px solid var(--koo); background: var(--koo-soft); }
+    .cat-icon { font-size: 24px; margin-bottom: 4px; }
+    .cat-title { font-weight: 700; font-size: 14px; }
+    .cat-count { font-size: 11px; color: var(--muted); }
+
+    /* Account / Profile Page */
+    .profile-banner {
+      background: linear-gradient(135deg, #FACD00, #F59E0B);
+      height: 85px; border-radius: 16px 16px 0 0; margin: -14px -14px 0;
+    }
+    .profile-head { display: flex; justify-content: space-between; align-items: flex-end; margin-top: -32px; margin-bottom: 10px; }
+    .profile-avatar { width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--card); object-fit: cover; background: #fff; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      text-align: center; background: var(--bg); padding: 10px; border-radius: 12px; margin: 12px 0;
+    }
+    .stat-num { font-size: 18px; font-weight: 700; }
+    .stat-label { font-size: 11px; color: var(--muted); }
+
+    /* Buttons */
+    .btn { border: none; border-radius: 20px; padding: 8px 16px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .btn-koo { background: var(--koo); color: #000; }
+    .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: #FEE2E2; color: var(--danger); }
+
+    /* Floating '+' Button RIGHT ABOVE Bottom-Right Account Tab */
+    .fab-wrapper {
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; pointer-events: none; z-index: 70;
+      display: flex; justify-content: flex-end; padding-right: 16px;
+    }
+    .fab-plus {
+      pointer-events: auto; width: 54px; height: 54px; border-radius: 50%;
+      background: var(--koo); color: #000; border: 2px solid #fff;
+      font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28); cursor: pointer; transition: transform 0.15s;
+    }
+    .fab-plus:active { transform: scale(0.92); }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; height: 62px; background: var(--card);
+      border-top: 1px solid var(--border); display: flex; z-index: 60;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .nav-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; background: none; border: none; cursor: pointer; color: var(--muted); font-size: 11px; font-weight: 600;
+    }
+    .nav-item .nav-icon { font-size: 20px; }
+    .nav-item.active { color: var(--text); }
+    .nav-item.active .nav-icon {
+      background: var(--koo-soft); padding: 2px 14px; border-radius: 14px; border: 1px solid var(--koo);
+    }
+
+    /* Modals */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 480px; background: var(--card); color: var(--text);
+      border-radius: 20px 20px 0 0; padding: 16px; max-height: 92vh; overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .page-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; align-items: center; }
+    .page-tab {
+      padding: 5px 12px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 12px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
+    }
+    .page-tab.active { background: var(--koo); border-color: var(--koo); color: #000; }
+    .composer-textarea {
+      width: 100%; min-height: 160px; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 15px; resize: none; outline: none; line-height: 1.6;
+    }
+    .composer-textarea:focus { border-color: var(--koo); }
+    .char-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 6px 0 12px; }
+    .char-row.limit-near { color: var(--danger); font-weight: 700; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+    .form-control {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px; outline: none;
+    }
+
+    /* Quote Card Preview */
+    #quoteCanvas { width: 100%; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 10px; }
+    .theme-dots { display: flex; gap: 10px; justify-content: center; margin-bottom: 12px; }
+    .theme-btn { padding: 6px 12px; border-radius: 16px; border: 1px solid var(--border); cursor: pointer; font-size: 12px; font-weight: 700; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #fff; padding: 8px 16px; border-radius: 20px;
+      font-size: 13px; z-index: 200; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- TOP HEADER WITH KOO SYMBOL -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="koo-logo" title="KaviKoo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#111827">
+          <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53A4.48 4.48 0 0 0 12 8v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/>
+        </svg>
+      </div>
+      <span id="appTitle">కవికూ</span>
+    </div>
+    <div class="header-actions">
+      <button id="darkModeBtn" class="icon-pill" title="Dark Mode">🌙</button>
+      <button id="langToggleBtn" class="icon-pill">తె / EN</button>
+    </div>
+  </header>
+
+  <!-- 1. HOME TAB -->
+  <section id="view-home" class="view active">
+    <div class="chips-row" id="homeFilterBar">
+      <button class="chip active" data-filter="all" data-i18n="all">అన్నీ</button>
+      <button class="chip" data-filter="trending" data-i18n="trendingTab">🔥 ట్రెండింగ్</button>
+      <button class="chip" data-filter="following" data-i18n="followingTab">ఫాలోయింగ్</button>
+      <button class="chip" data-filter="te">తెలుగు</button>
+      <button class="chip" data-filter="en">English</button>
+      <button class="chip" data-filter="saved" data-i18n="savedTab">🔖 సేవ్</button>
+    </div>
+    <div id="homeFeed"></div>
+  </section>
+
+  <!-- 2. CATEGORIES & TOP POETS TAB -->
+  <section id="view-categories" class="view">
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 కవితలు లేదా కవుల పేరుతో వెతకండి..." />
+    
+    <h3 style="font-size:14px; margin-bottom:8px;" data-i18n="topPoetsTitle">🏆 టాప్ కవులు (Top Poets)</h3>
+    <div class="top-poets-strip" id="topPoetsStrip"></div>
+
+    <div class="cat-grid" id="categoryGrid"></div>
+    <h3 id="catHeading" style="font-size:15px; margin-bottom:10px;">అన్ని కేటగిరీల కవితలు</h3>
+    <div id="categoryFeed"></div>
+  </section>
+
+  <!-- 3. ACCOUNT TAB (Bottom-Right Corner) -->
+  <section id="view-account" class="view">
+    <div id="accountGuest" class="card" style="text-align:center; padding:32px 16px;">
+      <div style="font-size:48px; margin-bottom:10px;">✍️</div>
+      <h2 style="margin-bottom:8px;" data-i18n="welcomeTitle">కవికూ లోకి స్వాగతం!</h2>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:20px;" data-i18n="welcomeSub">
+        మీ సొంత కవితల ఛానల్ ప్రారంభించండి, కవులను ఫాలో అవ్వండి, లైక్స్ & కామెంట్స్ పొందండి.
+      </p>
+      <button id="googleSignInBtn" class="btn btn-koo" style="padding:12px 24px; font-size:15px;">
+        🔑 Google తో సైన్ ఇన్ అవ్వండి
+      </button>
+    </div>
+
+    <div id="accountProfile" class="hidden">
+      <div class="card">
+        <div class="profile-banner"></div>
+        <div class="profile-head">
+          <img id="myAvatar" class="profile-avatar" src="" alt="avatar" />
+          <div style="display:flex; gap:6px;">
+            <button id="editProfileOpenBtn" class="btn btn-outline" data-i18n="editProfile">✏️ పేరు ఎడిట్</button>
+            <button id="logoutBtn" class="btn btn-danger" data-i18n="logout">లాగౌట్</button>
+          </div>
+        </div>
+        <h2 id="myChannelName" style="font-size:19px; display:flex; align-items:center; gap:6px;">-</h2>
+        <div id="myHandle" style="font-size:13px; color:var(--muted); margin-bottom:4px;">@kavi</div>
+        <p id="myBio" style="font-size:13px; color:var(--text-body);"></p>
+
+        <div class="stats-grid">
+          <div>
+            <div id="statPoems" class="stat-num">0</div>
+            <div class="stat-label" data-i18n="poemsCount">కవితలు</div>
+          </div>
+          <div>
+            <div id="statFollowers" class="stat-num">0</div>
+            <div class="stat-label" data-i18n="followers">ఫాలోవర్స్</div>
+          </div>
+          <div>
+            <div id="statFollowing" class="stat-num">0</div>
+            <div class="stat-label" data-i18n="following">ఫాలోయింగ్</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chips-row" id="myProfileTabs">
+        <button class="chip active" data-ptab="mine" data-i18n="myPoems">నా కవితలు</button>
+        <button class="chip" data-ptab="saved" data-i18n="savedTab">🔖 సేవ్</button>
+      </div>
+      <div id="myPoemsFeed"></div>
+    </div>
+  </section>
+
+  <!-- FLOATING '+' BUTTON RIGHT ABOVE ACCOUNT ICON -->
+  <div class="fab-wrapper">
+    <button id="openComposerBtn" class="fab-plus" title="కవిత రాయండి">+</button>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="home">
+      <span class="nav-icon">🏠</span>
+      <span data-i18n="navHome">హోమ్</span>
+    </button>
+    <button class="nav-item" data-tab="categories">
+      <span class="nav-icon">🗂️</span>
+      <span data-i18n="navCats">కేటగిరీలు</span>
+    </button>
+    <button class="nav-item" data-tab="account">
+      <span class="nav-icon">👤</span>
+      <span data-i18n="navAccount">అకౌంట్</span>
+    </button>
+  </nav>
+</div>
+
+<!-- COMPOSER MODAL -->
+<div id="composerModal" class="modal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <button id="closeComposerBtn" class="btn btn-outline">✕</button>
+      <strong data-i18n="writePoem">కొత్త కవిత రాయండి</strong>
+      <button id="addPageBtn" class="btn btn-koo" style="padding:6px 12px;">+ పేజీ</button>
+    </div>
+
+    <div class="page-tabs" id="composerPageTabs"></div>
+
+    <textarea id="composerTextarea" class="composer-textarea" maxlength="1000" placeholder="మీ కవితను ఇక్కడ రాయండి... (ఒక్కో పేజీకి 1000 అక్షరాలు)"></textarea>
+    <div class="char-row" id="charCounterRow">
+      <span id="pageIndicator">పేజీ 1</span>
+      <span id="charCounter">0 / 1000</span>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+      <div class="form-group" style="margin:0;">
+        <label data-i18n="selectCat">కేటగిరీ</label>
+        <select id="postCategory" class="form-control"></select>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label data-i18n="selectLang">భాష (Language)</label>
+        <select id="postLang" class="form-control">
+          <option value="te">తెలుగు (Telugu)</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="publishPoemBtn" class="btn btn-koo" style="width:100%; padding:12px; font-size:15px;" data-i18n="publish">
+      కవిత పోస్ట్ చేయండి 🚀
+    </button>
+  </div>
+</div>
+
+<!-- QUOTE CARD GENERATOR MODAL -->
+<div id="quoteModal" class="modal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <button id="closeQuoteModal" class="btn btn-outline">✕</button>
+      <strong data-i18n="quoteCardTitle">WhatsApp స్టేటస్ కార్డ్</strong>
+      <div style="width:36px;"></div>
+    </div>
+    <canvas id="quoteCanvas" width="1080" height="1080"></canvas>
+    <div class="theme-dots">
+      <button class="theme-btn" data-qtheme="yellow" style="background:#FACD00;color:#000;">☀️ Koo పసుపు</button>
+      <button class="theme-btn" data-qtheme="dark" style="background:#0F172A;color:#fff;">🌙 డార్క్</button>
+      <button class="theme-btn" data-qtheme="nature" style="background:#DCFCE7;color:#14532D;">🌿 నేచర్</button>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button id="downloadQuoteBtn" class="btn btn-koo" style="padding:11px;">⬇️ డౌన్‌లోడ్ PNG</button>
+      <button id="shareQuoteBtn" class="btn btn-outline" style="padding:11px;">📤 షేర్ ఇమేజ్</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div id="editProfileModal" class="modal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <button id="closeEditModal" class="btn btn-outline">✕</button>
+      <strong data-i18n="editProfileTitle">ఛానల్ / అకౌంట్ ఎడిట్</strong>
+      <button id="saveProfileBtn" class="btn btn-koo" data-i18n="save">సేవ్</button>
+    </div>
+    <div class="form-group">
+      <label data-i18n="channelNameLbl">ఛానల్ / అకౌంట్ పేరు</label>
+      <input type="text" id="editChannelName" class="form-control" maxlength="40" />
+    </div>
+    <div class="form-group">
+      <label>Handle (@username)</label>
+      <input type="text" id="editHandle" class="form-control" maxlength="25" />
+    </div>
+    <div class="form-group">
+      <label data-i18n="bioLbl">మీ గురించి (Bio)</label>
+      <textarea id="editBio" class="form-control" rows="3" maxlength="160" placeholder="కవిత్వం నా ప్రాణం..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- OTHER POET PROFILE MODAL -->
+<div id="poetModal" class="modal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <button id="closePoetModal" class="btn btn-outline">✕</button>
+      <strong id="poetModalTitle">కవి ప్రొఫైల్</strong>
+      <div style="width:40px;"></div>
+    </div>
+    <div id="poetModalContent"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+  import {
+    getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
+    query, orderBy, limit, onSnapshot, arrayUnion, arrayRemove, increment, serverTimestamp, writeBatch
+  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDVYqV01-O0gjhWC-ynTO_vHQ9_2_Vtuzc",
+    authDomain: "kavikoo.firebaseapp.com",
+    projectId: "kavikoo",
+    storageBucket: "kavikoo.firebasestorage.app",
+    messagingSenderId: "91248759505",
+    appId: "1:91248759505:web:ecc5ad90b66cbf6af82bf0",
+    measurementId: "G-HKDHLLZ50M"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  const CATEGORIES = [
+    { id: "ప్రేమ", icon: "❤️", te: "ప్రేమ", en: "Love" },
+    { id: "స్ఫూర్తి", icon: "🔥", te: "స్ఫూర్తి", en: "Motivation" },
+    { id: "ప్రకృతి", icon: "🌿", te: "ప్రకృతి", en: "Nature" },
+    { id: "విరహం", icon: "💔", te: "విరహం", en: "Heartbreak" },
+    { id: "జీవితం", icon: "🌟", te: "జీవితం", en: "Life" },
+    { id: "హాస్యం", icon: "😂", te: "హాస్యం", en: "Humor" },
+    { id: "భక్తి", icon: "🙏", te: "భక్తి", en: "Devotional" },
+    { id: "ఇతర", icon: "✨", te: "ఇతర", en: "Other" }
+  ];
+
+  const i18n = {
+    te: {
+      appTitle: "కవికూ", navHome: "హోమ్", navCats: "కేటగిరీలు", navAccount: "అకౌంట్",
+      all: "అన్నీ", trendingTab: "🔥 ట్రెండింగ్", followingTab: "ఫాలోయింగ్", savedTab: "🔖 సేవ్",
+      topPoetsTitle: "🏆 టాప్ కవులు (Top Poets)", quoteCardTitle: "WhatsApp స్టేటస్ కార్డ్",
+      welcomeTitle: "కవికూ లోకి స్వాగతం!",
+      welcomeSub: "మీ సొంత కవితల ఛానల్ ప్రారంభించండి, కవులను ఫాలో అవ్వండి, లైక్స్ & కామెంట్స్ పొందండి.",
+      editProfile: "✏️ పేరు ఎడిట్", logout: "లాగౌట్",
+      poemsCount: "కవితలు", followers: "ఫాలోవర్స్", following: "ఫాలోయింగ్",
+      myPoems: "నా కవితలు", writePoem: "కొత్త కవిత రాయండి", selectCat: "కేటగిరీ",
+      selectLang: "భాష (Language)", publish: "కవిత పోస్ట్ చేయండి 🚀",
+      editProfileTitle: "ఛానల్ / అకౌంట్ ఎడిట్", save: "సేవ్",
+      channelNameLbl: "ఛానల్ / అకౌంట్ పేరు", bioLbl: "మీ గురించి (Bio)",
+      searchPh: "🔍 కవితలు లేదా కవుల పేరుతో వెతకండి..."
+    },
+    en: {
+      appTitle: "KaviKoo", navHome: "Home", navCats: "Categories", navAccount: "Account",
+      all: "All", trendingTab: "🔥 Trending", followingTab: "Following", savedTab: "🔖 Saved",
+      topPoetsTitle: "🏆 Top Poets", quoteCardTitle: "WhatsApp Status Card",
+      welcomeTitle: "Welcome to KaviKoo!",
+      welcomeSub: "Start your own poetry channel, follow poets, and get likes & comments.",
+      editProfile: "✏️ Edit Name", logout: "Logout",
+      poemsCount: "Poems", followers: "Followers", following: "Following",
+      myPoems: "My Poems", writePoem: "Write New Poem", selectCat: "Category",
+      selectLang: "Language", publish: "Publish Poem 🚀",
+      editProfileTitle: "Edit Channel / Account", save: "Save",
+      channelNameLbl: "Channel / Account Name", bioLbl: "Bio",
+      searchPh: "🔍 Search poems or poets..."
+    }
+  };
+
+  const VERIFIED_SVG = `<span class="verified-tick" title="Verified Poet">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="#FACD00">
+      <circle cx="12" cy="12" r="10" fill="#FACD00"/>
+      <path d="M9 12.5l2 2 4.5-4.5" stroke="#111827" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </span>`;
+
+  let uiLang = localStorage.getItem("kavikoo_lang") || "te";
+  let isDark = localStorage.getItem("kavikoo_dark") === "1";
+  let currentUser = null;
+  let myProfile = null;
+  let allPoems = [];
+  let usersCache = {};
+  let homeFilter = "all";
+  let selectedCat = "All";
+  let profileTab = "mine";
+  let savedPoemIds = JSON.parse(localStorage.getItem("kavikoo_saved") || "[]");
+  let poemPageState = {};
+  let composerPages = [""];
+  let activeComposerPage = 0;
+  let speakingPoemId = null;
+  let activeQuotePoem = null;
+  let activeQuoteTheme = "yellow";
+
+  const esc = (s = "") => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  const showToast = (msg) => {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.style.display = "block";
+    setTimeout(() => t.style.display = "none", 2600);
+  };
+
+  function applyDarkMode() {
+    document.body.classList.toggle("dark", isDark);
+    document.getElementById("darkModeBtn").textContent = isDark ? "☀️" : "🌙";
+  }
+  document.getElementById("darkModeBtn").onclick = () => {
+    isDark = !isDark;
+    localStorage.setItem("kavikoo_dark", isDark ? "1" : "0");
+    applyDarkMode();
+  };
+  applyDarkMode();
+
+  function applyLanguage() {
+    const dict = i18n[uiLang];
+    document.getElementById("appTitle").textContent = dict.appTitle;
+    document.getElementById("searchInput").placeholder = dict.searchPh;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.dataset.i18n;
+      if (dict[k]) el.textContent = dict[k];
+    });
+    document.getElementById("postCategory").innerHTML = CATEGORIES.map(c =>
+      `<option value="${c.id}">${c.icon} ${c[uiLang]}</option>`
+    ).join("");
+    renderAllFeeds();
+  }
+  document.getElementById("langToggleBtn").onclick = () => {
+    uiLang = uiLang === "te" ? "en" : "te";
+    localStorage.setItem("kavikoo_lang", uiLang);
+    applyLanguage();
+  };
+
+  function switchTab(tab) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById(`view-${tab}`).classList.add("active");
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.tab === tab));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll(".nav-item").forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
+
+  document.getElementById("googleSignInBtn").onclick = () => signInWithPopup(auth, provider).catch(e => alert(e.message));
+  document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    if (user) {
+      const userRef = doc(db, "users", user.uid);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        const defaultHandle = "@" + (user.displayName || "kavi").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12) + Math.floor(10 + Math.random() * 89);
+        myProfile = {
+          uid: user.uid,
+          channelName: user.displayName || "తెలుగు కవి",
+          handle: defaultHandle,
+          bio: "కవికూ కవిని ✍️",
+          photoURL: user.photoURL || "",
+          followers: [],
+          following: []
+        };
+        await setDoc(userRef, myProfile);
+      } else {
+        myProfile = snap.data();
+      }
+      usersCache[user.uid] = myProfile;
+      onSnapshot(userRef, (docSnap) => {
+        if (docSnap.exists()) {
+          myProfile = docSnap.data();
+          usersCache[user.uid] = myProfile;
+          renderProfileView();
+          renderAllFeeds();
+        }
+      });
+      document.getElementById("accountGuest").classList.add("hidden");
+      document.getElementById("accountProfile").classList.remove("hidden");
+      renderProfileView();
+    } else {
+      myProfile = null;
+      document.getElementById("accountGuest").classList.remove("hidden");
+      document.getElementById("accountProfile").classList.add("hidden");
+    }
+    renderAllFeeds();
+  });
+
+  function isPoetVerified(uid) {
+    const u = usersCache[uid];
+    const count = allPoems.filter(p => p.uid === uid).length;
+    return Boolean(u?.verified || count >= 10 || (u?.followers?.length || 0) >= 50);
+  }
+
+  function renderProfileView() {
+    if (!myProfile) return;
+    document.getElementById("myAvatar").src = myProfile.photoURL || "https://via.placeholder.com/68";
+    document.getElementById("myChannelName").innerHTML = esc(myProfile.channelName || "కవి") + (isPoetVerified(currentUser.uid) ? VERIFIED_SVG : "");
+    document.getElementById("myHandle").textContent = myProfile.handle || "@kavi";
+    document.getElementById("myBio").textContent = myProfile.bio || "";
+    document.getElementById("statPoems").textContent = allPoems.filter(p => p.uid === currentUser.uid).length;
+    document.getElementById("statFollowers").textContent = (myProfile.followers || []).length;
+    document.getElementById("statFollowing").textContent = (myProfile.following || []).length;
+    renderMyPoemsFeed();
+  }
+
+  document.getElementById("editProfileOpenBtn").onclick = () => {
+    document.getElementById("editChannelName").value = myProfile.channelName || "";
+    document.getElementById("editHandle").value = myProfile.handle || "";
+    document.getElementById("editBio").value = myProfile.bio || "";
+    document.getElementById("editProfileModal").classList.add("open");
+  };
+  document.getElementById("closeEditModal").onclick = () => document.getElementById("editProfileModal").classList.remove("open");
+
+  document.getElementById("saveProfileBtn").onclick = async () => {
+    const newName = document.getElementById("editChannelName").value.trim();
+    let newHandle = document.getElementById("editHandle").value.trim();
+    const newBio = document.getElementById("editBio").value.trim();
+    if (!newName) return showToast("పేరు ఖాళీగా ఉంచకండి!");
+    if (newHandle && !newHandle.startsWith("@")) newHandle = "@" + newHandle;
+
+    const batch = writeBatch(db);
+    batch.update(doc(db, "users", currentUser.uid), { channelName: newName, handle: newHandle || "@kavi", bio: newBio });
+    allPoems.filter(p => p.uid === currentUser.uid).forEach(p => {
+      batch.update(doc(db, "poems", p.id), { authorName: newName });
+    });
+    await batch.commit();
+    document.getElementById("editProfileModal").classList.remove("open");
+    showToast(uiLang === "te" ? "ఛానల్ వివరాలు అప్డేట్ అయ్యాయి!" : "Profile updated!");
+  };
+
+  const composerModal = document.getElementById("composerModal");
+  const composerTextarea = document.getElementById("composerTextarea");
+
+  document.getElementById("openComposerBtn").onclick = () => {
+    if (!currentUser) {
+      switchTab("account");
+      return showToast(uiLang === "te" ? "కవిత రాయడానికి ముందుగా సైన్ ఇన్ అవ్వండి!" : "Please sign in first!");
+    }
+    composerPages = [""];
+    activeComposerPage = 0;
+    renderComposerPages();
+    composerModal.classList.add("open");
+  };
+  document.getElementById("closeComposerBtn").onclick = () => composerModal.classList.remove("open");
+
+  function renderComposerPages() {
+    document.getElementById("composerPageTabs").innerHTML = composerPages.map((_, idx) => `
+      <div class="page-tab ${idx === activeComposerPage ? 'active' : ''}" data-pidx="${idx}">
+        <span>${uiLang === 'te' ? 'పేజీ' : 'Page'} ${idx + 1}</span>
+        ${composerPages.length > 1 ? `<span class="del-page" data-del="${idx}" style="color:#EF4444;font-weight:700;">×</span>` : ''}
+      </div>
+    `).join("");
+    composerTextarea.value = composerPages[activeComposerPage] || "";
+    updateCharCount();
+  }
+
+  function updateCharCount() {
+    const len = composerTextarea.value.length;
+    document.getElementById("pageIndicator").textContent = `${uiLang === 'te' ? 'పేజీ' : 'Page'} ${activeComposerPage + 1} / ${composerPages.length}`;
+    document.getElementById("charCounter").textContent = `${len} / 1000`;
+    document.getElementById("charCounterRow").classList.toggle("limit-near", len >= 950);
+  }
+
+  composerTextarea.oninput = () => {
+    composerPages[activeComposerPage] = composerTextarea.value.slice(0, 1000);
+    updateCharCount();
+    if (composerTextarea.value.length === 1000) showToast(uiLang === "te" ? "1000 అక్షరాలు పూర్తయ్యాయి! పైన '+ పేజీ' నొక్కండి." : "1000 chars reached! Tap '+ పేజీ'.");
+  };
+
+  document.getElementById("addPageBtn").onclick = () => {
+    if (composerPages.length >= 10) return showToast("గరిష్టంగా 10 పేజీల వరకు మాత్రమే!");
+    composerPages.push("");
+    activeComposerPage = composerPages.length - 1;
+    renderComposerPages();
+    composerTextarea.focus();
+  };
+
+  document.getElementById("composerPageTabs").onclick = (e) => {
+    const delIdx = e.target.dataset.del;
+    if (delIdx !== undefined) {
+      composerPages.splice(Number(delIdx), 1);
+      if (activeComposerPage >= composerPages.length) activeComposerPage = composerPages.length - 1;
+      renderComposerPages();
+      return;
+    }
+    const tab = e.target.closest(".page-tab");
+    if (tab) { activeComposerPage = Number(tab.dataset.pidx); renderComposerPages(); }
+  };
+
+  document.getElementById("publishPoemBtn").onclick = async () => {
+    const cleanPages = composerPages.map(p => p.trim()).filter(Boolean);
+    if (cleanPages.length === 0) return showToast(uiLang === "te" ? "దయచేసి కవిత రాయండి!" : "Please write something!");
+
+    await addDoc(collection(db, "poems"), {
+      uid: currentUser.uid,
+      authorName: myProfile?.channelName || currentUser.displayName || "కవి",
+      authorPhoto: myProfile?.photoURL || currentUser.photoURL || "",
+      pages: cleanPages,
+      category: document.getElementById("postCategory").value,
+      language: document.getElementById("postLang").value,
+      likedBy: [],
+      commentsCount: 0,
+      createdAt: serverTimestamp()
+    });
+    composerModal.classList.remove("open");
+    showToast(uiLang === "te" ? "మీ కవిత పోస్ట్ అయింది! 🎉" : "Poem published! 🎉");
+    switchTab("home");
+  };
+
+  onSnapshot(query(collection(db, "poems"), orderBy("createdAt", "desc"), limit(120)), (snap) => {
+    allPoems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderAllFeeds();
+    renderProfileView();
+  });
+
+  document.getElementById("homeFilterBar").onclick = (e) => {
+    if (!e.target.classList.contains("chip")) return;
+    document.querySelectorAll("#homeFilterBar .chip").forEach(c => c.classList.remove("active"));
+    e.target.classList.add("active");
+    homeFilter = e.target.dataset.filter;
+    renderHomeFeed();
+  };
+
+  document.getElementById("myProfileTabs").onclick = (e) => {
+    if (!e.target.classList.contains("chip")) return;
+    document.querySelectorAll("#myProfileTabs .chip").forEach(c => c.classList.remove("active"));
+    e.target.classList.add("active");
+    profileTab = e.target.dataset.ptab;
+    renderMyPoemsFeed();
+  };
+
+  document.getElementById("searchInput").oninput = () => renderCategoryFeed();
+
+  function renderTopPoets() {
+    const map = {};
+    allPoems.forEach(p => {
+      if (!map[p.uid]) map[p.uid] = { uid: p.uid, name: p.authorName || "కవి", photo: p.authorPhoto || "", count: 0, likes: 0 };
+      map[p.uid].count += 1;
+      map[p.uid].likes += (p.likedBy?.length || 0);
+    });
+    const top = Object.values(map).sort((a, b) => (b.likes * 2 + b.count) - (a.likes * 2 + a.count)).slice(0, 8);
+    document.getElementById("topPoetsStrip").innerHTML = top.map(poet => `
+      <div class="poet-pill" data-open-poet="${poet.uid}">
+        <img src="${esc(poet.photo || 'https://via.placeholder.com/42')}" alt="">
+        <div class="poet-pill-name">${esc(poet.name)} ${isPoetVerified(poet.uid) ? VERIFIED_SVG : ''}</div>
+        <div class="poet-pill-stat">❤️ ${poet.likes} · ✍️ ${poet.count}</div>
+      </div>
+    `).join("") || `<span style="font-size:12px;color:var(--muted);">...</span>`;
+  }
+
+  function renderCategoryGrid() {
+    const counts = {};
+    allPoems.forEach(p => { counts[p.category] = (counts[p.category] || 0) + 1; });
+    document.getElementById("categoryGrid").innerHTML = [
+      { id: "All", icon: "📚", te: "అన్నీ", en: "All Poems", count: allPoems.length },
+      ...CATEGORIES.map(c => ({ ...c, count: counts[c.id] || 0 }))
+    ].map(c => `
+      <div class="cat-card ${selectedCat === c.id ? 'selected' : ''}" data-cat="${c.id}">
+        <div class="cat-icon">${c.icon}</div>
+        <div class="cat-title">${c[uiLang]}</div>
+        <div class="cat-count">${c.count} ${uiLang === 'te' ? 'కవితలు' : 'poems'}</div>
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("categoryGrid").onclick = (e) => {
+    const card = e.target.closest(".cat-card");
+    if (!card) return;
+    selectedCat = card.dataset.cat;
+    renderCategoryGrid();
+    renderCategoryFeed();
+  };
+
+  function renderAllFeeds() {
+    renderHomeFeed();
+    renderTopPoets();
+    renderCategoryGrid();
+    renderCategoryFeed();
+    renderMyPoemsFeed();
+  }
+
+  function renderHomeFeed() {
+    let list = [...allPoems];
+    if (homeFilter === "trending") {
+      list.sort((a, b) => ((b.likedBy?.length || 0) * 2 + (b.commentsCount || 0)) - ((a.likedBy?.length || 0) * 2 + (a.commentsCount || 0)));
+    } else if (homeFilter === "following") {
+      const myFollowing = myProfile?.following || [];
+      list = list.filter(p => myFollowing.includes(p.uid));
+    } else if (homeFilter === "te" || homeFilter === "en") {
+      list = list.filter(p => (p.language || "te") === homeFilter);
+    } else if (homeFilter === "saved") {
+      list = list.filter(p => savedPoemIds.includes(p.id));
+    }
+    document.getElementById("homeFeed").innerHTML = buildPoemsHTML(list);
+  }
+
+  function renderCategoryFeed() {
+    const qText = document.getElementById("searchInput").value.trim().toLowerCase();
+    let list = selectedCat === "All" ? allPoems : allPoems.filter(p => p.category === selectedCat);
+    if (qText) {
+      list = list.filter(p => (p.pages || [p.text || ""]).join(" ").toLowerCase().includes(qText) || (p.authorName || "").toLowerCase().includes(qText));
+    }
+    const catObj = CATEGORIES.find(c => c.id === selectedCat);
+    document.getElementById("catHeading").textContent = selectedCat === "All"
+      ? (uiLang === "te" ? "అన్ని కేటగిరీల కవితలు" : "All Category Poems")
+      : `${catObj?.icon || ''} ${catObj?.[uiLang] || selectedCat}`;
+    document.getElementById("categoryFeed").innerHTML = buildPoemsHTML(list);
+  }
+
+  function renderMyPoemsFeed() {
+    if (!currentUser) return;
+    const list = profileTab === "mine"
+      ? allPoems.filter(p => p.uid === currentUser.uid)
+      : allPoems.filter(p => savedPoemIds.includes(p.id));
+    document.getElementById("myPoemsFeed").innerHTML = buildPoemsHTML(list);
+  }
+
+  function buildPoemsHTML(poems) {
+    if (poems.length === 0) {
+      return `<div class="card" style="text-align:center; color:var(--muted); padding:26px;">
+        ${uiLang === 'te' ? 'ఇక్కడ కవితలు లేవు ✍️' : 'No poems found ✍️'}
+      </div>`;
+    }
+    return poems.map(p => {
+      const pages = p.pages && p.pages.length ? p.pages : [p.text || ""];
+      const curPage = Math.min(poemPageState[p.id] || 0, pages.length - 1);
+      const likedBy = p.likedBy || [];
+      const isLiked = currentUser && likedBy.includes(currentUser.uid);
+      const isSaved = savedPoemIds.includes(p.id);
+      const isMine = currentUser && p.uid === currentUser.uid;
+      const isFollowing = currentUser && (myProfile?.following || []).includes(p.uid);
+      const isSpeaking = speakingPoemId === p.id;
+      const catObj = CATEGORIES.find(c => c.id === p.category);
+      const dateStr = p.createdAt?.toDate ? p.createdAt.toDate().toLocaleDateString(uiLang === 'te' ? 'te-IN' : 'en-IN') : (uiLang === 'te' ? 'ఇప్పుడే' : 'Just now');
+
+      return `
+        <div class="card poem-card" data-pid="${p.id}">
+          <div class="poem-top">
+            <div class="author-link" data-open-poet="${p.uid}">
+              <img class="avatar" src="${esc(p.authorPhoto || 'https://via.placeholder.com/40')}" alt="">
+              <div>
+                <div class="author-name">${esc(p.authorName || 'కవి')} ${isPoetVerified(p.uid) ? VERIFIED_SVG : ''}</div>
+                <div class="poem-sub">${dateStr}</div>
+              </div>
+            </div>
+            ${!isMine ? `
+              <button class="follow-mini-btn ${isFollowing ? 'following' : ''}" data-follow-uid="${p.uid}">
+                ${isFollowing ? (uiLang === 'te' ? '✓ ఫాలోయింగ్' : '✓ Following') : (uiLang === 'te' ? '+ ఫాలో' : '+ Follow')}
+              </button>` : ''}
+          </div>
+
+          <div class="badges-row">
+            <span class="badge badge-cat">${catObj ? catObj.icon + ' ' + catObj[uiLang] : esc(p.category)}</span>
+            <span class="badge badge-lang">${p.language === 'en' ? 'English' : 'తెలుగు'}</span>
+          </div>
+
+          <div class="poem-text">${esc(pages[curPage])}</div>
+
+          ${pages.length > 1 ? `
+            <div class="page-nav">
+              <button class="p-prev" data-pid="${p.id}" ${curPage === 0 ? 'disabled' : ''}>◀ ${uiLang === 'te' ? 'వెనుక' : 'Prev'}</button>
+              <span><strong>${uiLang === 'te' ? 'పేజీ' : 'Page'} ${curPage + 1} / ${pages.length}</strong></span>
+              <button class="p-next" data-pid="${p.id}" ${curPage === pages.length - 1 ? 'disabled' : ''}>${uiLang === 'te' ? 'తరువాత' : 'Next'} ▶</button>
+            </div>` : ''}
+
+          <div class="poem-actions">
+            <button class="act-btn like-btn ${isLiked ? 'liked' : ''}" data-pid="${p.id}" data-liked="${isLiked}">
+              ${isLiked ? '❤️' : '🤍'} <span>${likedBy.length}</span>
+            </button>
+            <button class="act-btn comment-btn" data-pid="${p.id}">
+              💬 <span>${p.commentsCount || 0}</span>
+            </button>
+            <button class="act-btn speak-btn ${isSpeaking ? 'speaking' : ''}" data-pid="${p.id}" title="వినండి">
+              ${isSpeaking ? '⏹️' : '🔊'}
+            </button>
+            <button class="act-btn quote-btn" data-pid="${p.id}" title="స్టేటస్ కార్డ్">🖼️</button>
+            <button class="act-btn save-btn ${isSaved ? 'saved' : ''}" data-pid="${p.id}">
+              ${isSaved ? '🔖' : '📑'}
+            </button>
+            <button class="act-btn share-btn" data-pid="${p.id}">📤</button>
+            ${isMine ? `<button class="act-btn del-poem-btn" data-pid="${p.id}" style="color:var(--danger);">🗑️</button>` : ''}
+          </div>
+
+          <div class="comments-box" id="cbox-${p.id}">
+            ${currentUser ? `
+              <div class="comment-form">
+                <input type="text" id="cin-${p.id}" placeholder="${uiLang === 'te' ? 'కామెంట్ రాయండి...' : 'Write a comment...'}" />
+                <button class="btn btn-koo send-c-btn" data-pid="${p.id}" style="padding:6px 12px;">➤</button>
+              </div>` : ''}
+            <div id="clist-${p.id}"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function drawQuoteCard(poem, theme = "yellow") {
+    const canvas = document.getElementById("quoteCanvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx.roundRect) ctx.roundRect = function(x, y, w, h) { this.rect(x, y, w, h); };
+    const W = 1080, H = 1080;
+
+    const themes = {
+      yellow: { bg1: "#FACD00", bg2: "#F59E0B", card: "#FFFFFF", text: "#111827", accent: "#92400E", badgeBg: "#FEF3C7" },
+      dark:   { bg1: "#0F172A", bg2: "#1E293B", card: "#1E293B", text: "#F8FAFC", accent: "#FACD00", badgeBg: "#334155" },
+      nature: { bg1: "#86EFAC", bg2: "#34D399", card: "#FFFFFF", text: "#14532D", accent: "#15803D", badgeBg: "#DCFCE7" }
+    };
+    const t = themes[theme] || themes.yellow;
+
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, t.bg1);
+    grad.addColorStop(1, t.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = t.card;
+    ctx.beginPath();
+    ctx.roundRect(70, 70, W - 140, H - 140, 44);
+    ctx.fill();
+
+    ctx.fillStyle = t.badgeBg;
+    ctx.beginPath();
+    ctx.roundRect(130, 130, 230, 56, 28);
+    ctx.fill();
+    ctx.fillStyle = t.accent;
+    ctx.font = "bold 28px 'Noto Sans Telugu', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(poem.category || "కవిత", 245, 168);
+
+    const pages = poem.pages && poem.pages.length ? poem.pages : [poem.text || ""];
+    const text = pages[poemPageState[poem.id] || 0] || "";
+    ctx.fillStyle = t.text;
+    ctx.textAlign = "left";
+    const fontSize = text.length > 350 ? 32 : text.length > 180 ? 38 : 44;
+    const lineHeight = fontSize * 1.55;
+    ctx.font = `600 ${fontSize}px 'Noto Sans Telugu', sans-serif`;
+
+    const maxWidth = W - 260;
+    const lines = [];
+    text.split("\n").forEach(para => {
+      let current = "";
+      para.split(" ").forEach(word => {
+        const test = current ? current + " " + word : word;
+        if (ctx.measureText(test).width > maxWidth) {
+          if (current) lines.push(current);
+          current = word;
+        } else current = test;
+      });
+      if (current || para === "") lines.push(current);
+    });
+
+    const maxLines = 11;
+    const visibleLines = lines.slice(0, maxLines);
+    let y = 270;
+    visibleLines.forEach((line, i) => {
+      const out = (i === maxLines - 1 && lines.length > maxLines) ? line + "..." : line;
+      ctx.fillText(out, 130, y);
+      y += lineHeight;
+    });
+
+    ctx.strokeStyle = t.accent;
+    ctx.globalAlpha = 0.25;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(130, H - 220);
+    ctx.lineTo(W - 130, H - 220);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    const poetName = poem.authorName || "కవి";
+    ctx.fillStyle = "#FACD00";
+    ctx.beginPath();
+    ctx.arc(170, H - 150, 38, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#111827";
+    ctx.font = "bold 36px 'Noto Sans Telugu', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(poetName.charAt(0).toUpperCase(), 170, H - 137);
+
+    ctx.fillStyle = t.text;
+    ctx.textAlign = "left";
+    ctx.font = "bold 34px 'Noto Sans Telugu', sans-serif";
+    ctx.fillText(poetName, 228, H - 138);
+
+    ctx.fillStyle = t.accent;
+    ctx.textAlign = "right";
+    ctx.font = "bold 28px 'Noto Sans Telugu', sans-serif";
+    ctx.fillText("✍️ కవికూ App", W - 130, H - 140);
+  }
+
+  document.querySelectorAll(".theme-btn").forEach(btn => {
+    btn.onclick = () => {
+      activeQuoteTheme = btn.dataset.qtheme;
+      if (activeQuotePoem) drawQuoteCard(activeQuotePoem, activeQuoteTheme);
+    };
+  });
+
+  document.getElementById("closeQuoteModal").onclick = () => document.getElementById("quoteModal").classList.remove("open");
+
+  document.getElementById("downloadQuoteBtn").onclick = () => {
+    const link = document.createElement("a");
+    link.download = `kavikoo-${Date.now()}.png`;
+    link.href = document.getElementById("quoteCanvas").toDataURL("image/png");
+    link.click();
+    showToast("ఫోటో డౌన్‌లోడ్ అయింది! 🖼️");
+  };
+
+  document.getElementById("shareQuoteBtn").onclick = () => {
+    const canvas = document.getElementById("quoteCanvas");
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const file = new File([blob], "kavikoo-poem.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "KaviKoo Poem" }).catch(() => {});
+      } else {
+        document.getElementById("downloadQuoteBtn").click();
+      }
+    });
+  };
+
+  document.addEventListener("click", async (e) => {
+    const prevBtn = e.target.closest(".p-prev");
+    const nextBtn = e.target.closest(".p-next");
+    if (prevBtn || nextBtn) {
+      const pid = (prevBtn || nextBtn).dataset.pid;
+      poemPageState[pid] = (poemPageState[pid] || 0) + (nextBtn ? 1 : -1);
+      renderAllFeeds();
+      return;
+    }
+
+    const followBtn = e.target.closest("[data-follow-uid]");
+    if (followBtn) {
+      if (!currentUser) return showToast("ఫాలో చేయడానికి సైన్ ఇన్ అవ్వండి!");
+      const targetUid = followBtn.dataset.followUid;
+      const isFollowing = (myProfile?.following || []).includes(targetUid);
+      const batch = writeBatch(db);
+      batch.update(doc(db, "users", currentUser.uid), {
+        following: isFollowing ? arrayRemove(targetUid) : arrayUnion(targetUid)
+      });
+      batch.update(doc(db, "users", targetUid), {
+        followers: isFollowing ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+      });
+      await batch.commit();
+      showToast(isFollowing ? "Unfollowed" : "Followed! 🎉");
+      return;
+    }
+
+    const poetTrigger = e.target.closest("[data-open-poet]");
+    if (poetTrigger) {
+      openPoetProfile(poetTrigger.dataset.openPoet);
+      return;
+    }
+
+    const likeBtn = e.target.closest(".like-btn");
+    if (likeBtn) {
+      if (!currentUser) return showToast("లైక్ చేయడానికి సైన్ ఇన్ అవ్వండి!");
+      const pid = likeBtn.dataset.pid;
+      const isLiked = likeBtn.dataset.liked === "true";
+      await updateDoc(doc(db, "poems", pid), {
+        likedBy: isLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+      });
+      return;
+    }
+
+    const speakBtn = e.target.closest(".speak-btn");
+    if (speakBtn) {
+      if (!("speechSynthesis" in window)) return showToast("మీ బ్రౌజర్ లో వాయిస్ సపోర్ట్ లేదు.");
+      const pid = speakBtn.dataset.pid;
+      window.speechSynthesis.cancel();
+      if (speakingPoemId === pid) {
+        speakingPoemId = null;
+        renderAllFeeds();
+        return;
+      }
+      const p = allPoems.find(x => x.id === pid);
+      if (!p) return;
+      const pages = p.pages && p.pages.length ? p.pages : [p.text || ""];
+      const txt = pages[poemPageState[pid] || 0] || "";
+      const utter = new SpeechSynthesisUtterance(txt);
+      utter.lang = p.language === "en" ? "en-IN" : "te-IN";
+      utter.rate = 0.92;
+      speakingPoemId = pid;
+      renderAllFeeds();
+      utter.onend = utter.onerror = () => { speakingPoemId = null; renderAllFeeds(); };
+      window.speechSynthesis.speak(utter);
+      return;
+    }
+
+    const quoteBtn = e.target.closest(".quote-btn");
+    if (quoteBtn) {
+      const p = allPoems.find(x => x.id === quoteBtn.dataset.pid);
+      if (!p) return;
+      activeQuotePoem = p;
+      drawQuoteCard(p, activeQuoteTheme);
+      document.getElementById("quoteModal").classList.add("open");
+      return;
+    }
+
+    const saveBtn = e.target.closest(".save-btn");
+    if (saveBtn) {
+      const pid = saveBtn.dataset.pid;
+      if (savedPoemIds.includes(pid)) savedPoemIds = savedPoemIds.filter(x => x !== pid);
+      else savedPoemIds.push(pid);
+      localStorage.setItem("kavikoo_saved", JSON.stringify(savedPoemIds));
+      renderAllFeeds();
+      showToast(savedPoemIds.includes(pid) ? "సేవ్ చేయబడింది 🔖" : "సేవ్ నుండి తీసివేయబడింది");
+      return;
+    }
+
+    const shareBtn = e.target.closest(".share-btn");
+    if (shareBtn) {
+      const p = allPoems.find(x => x.id === shareBtn.dataset.pid);
+      if (!p) return;
+      const text = `${(p.pages || [p.text])[0]}\n\n— ${p.authorName} (KaviKoo App)`;
+      if (navigator.share) navigator.share({ title: "KaviKoo Poem", text }).catch(() => {});
+      else { navigator.clipboard.writeText(text); showToast("కవిత కాపీ అయింది! 📋"); }
+      return;
+    }
+
+    const cBtn = e.target.closest(".comment-btn");
+    if (cBtn) {
+      const pid = cBtn.dataset.pid;
+      const box = document.getElementById(`cbox-${pid}`);
+      box.classList.toggle("open");
+      if (box.classList.contains("open")) loadComments(pid);
+      return;
+    }
+
+    const sendC = e.target.closest(".send-c-btn");
+    if (sendC) {
+      const pid = sendC.dataset.pid;
+      const input = document.getElementById(`cin-${pid}`);
+      const txt = input.value.trim();
+      if (!txt) return;
+      input.value = "";
+      await addDoc(collection(db, "poems", pid, "comments"), {
+        uid: currentUser.uid,
+        authorName: myProfile?.channelName || currentUser.displayName || "పాఠకుడు",
+        text: txt,
+        createdAt: serverTimestamp()
+      });
+      await updateDoc(doc(db, "poems", pid), { commentsCount: increment(1) });
+      loadComments(pid);
+      return;
+    }
+
+    const delBtn = e.target.closest(".del-poem-btn");
+    if (delBtn) {
+      if (confirm(uiLang === "te" ? "ఈ కవితను డిలీట్ చేయాలా?" : "Delete this poem?")) {
+        await deleteDoc(doc(db, "poems", delBtn.dataset.pid));
+        showToast("డిలీట్ అయింది");
+      }
+    }
+  });
+
+  async function loadComments(pid) {
+    const el = document.getElementById(`clist-${pid}`);
+    el.innerHTML = "...";
+    const snap = await getDocs(query(collection(db, "poems", pid, "comments"), orderBy("createdAt", "desc")));
+    if (snap.empty) {
+      el.innerHTML = `<div style="font-size:12px;color:var(--muted);">ఇంకా కామెంట్స్ లేవు.</div>`;
+      return;
+    }
+    el.innerHTML = snap.docs.map(d => {
+      const c = d.data();
+      return `<div class="comment-item"><strong>${esc(c.authorName)}:</strong> ${esc(c.text)}</div>`;
+    }).join("");
+  }
+
+  async function openPoetProfile(uid) {
+    if (currentUser && uid === currentUser.uid) { switchTab("account"); return; }
+    const snap = await getDoc(doc(db, "users", uid));
+    const u = snap.exists() ? snap.data() : { channelName: "కవి", followers: [], following: [] };
+    usersCache[uid] = u;
+    const poetPoems = allPoems.filter(p => p.uid === uid);
+    const isFollowing = currentUser && (myProfile?.following || []).includes(uid);
+
+    document.getElementById("poetModalTitle").textContent = u.channelName || "కవి";
+    document.getElementById("poetModalContent").innerHTML = `
+      <div style="text-align:center; margin-bottom:12px;">
+        <img class="profile-avatar" src="${esc(u.photoURL || 'https://via.placeholder.com/68')}" style="border-color:var(--koo);" />
+        <h3 style="display:flex;align-items:center;justify-content:center;gap:5px;">
+          ${esc(u.channelName || 'కవి')} ${isPoetVerified(uid) ? VERIFIED_SVG : ''}
+        </h3>
+        <div style="font-size:12px;color:var(--muted);">${esc(u.handle || '')}</div>
+        <p style="font-size:13px; margin:6px 0;">${esc(u.bio || '')}</p>
+        <button class="btn btn-koo" data-follow-uid="${uid}" style="margin-top:6px;">
+          ${isFollowing ? '✓ ఫాలోయింగ్' : '+ ఫాలో అవ్వండి'}
+        </button>
+      </div>
+      <div class="stats-grid">
+        <div><div class="stat-num">${poetPoems.length}</div><div class="stat-label">కవితలు</div></div>
+        <div><div class="stat-num">${(u.followers || []).length}</div><div class="stat-label">ఫాలోవర్స్</div></div>
+        <div><div class="stat-num">${(u.following || []).length}</div><div class="stat-label">ఫాలోయింగ్</div></div>
+      </div>
+      ${buildPoemsHTML(poetPoems)}
+    `;
+    document.getElementById("poetModal").classList.add("open");
+  }
+  document.getElementById("closePoetModal").onclick = () => document.getElementById("poetModal").classList.remove("open");
+
+  applyLanguage();
+</script>
+</body>
+</html>
