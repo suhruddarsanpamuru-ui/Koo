@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#FACD00" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="android-chrome-192x192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>కవికూ (KaviKoo) - Poetry App</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
@@ -21,6 +24,7 @@
       --border: #E5E7EB;
       --danger: #EF4444;
       --chip-bg: #FFFFFF;
+      --hash: #D97706;
     }
     body.dark {
       --bg: #0F172A;
@@ -32,18 +36,18 @@
       --border: #334155;
       --koo-soft: #2D2612;
       --chip-bg: #1E293B;
+      --hash: #FACD00;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Telugu', 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--outer-bg); color: var(--text); transition: background 0.2s, color 0.2s; }
 
-    /* Real Mobile App Shell */
     .app-shell {
       max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg);
       position: relative; padding-bottom: 78px; box-shadow: 0 0 25px rgba(0,0,0,0.18);
     }
 
-    /* Top App Header */
+    /* Top Header */
     .app-header {
       position: sticky; top: 0; z-index: 50; background: var(--card);
       border-bottom: 2px solid var(--koo); padding: 10px 14px;
@@ -58,10 +62,9 @@
     .header-actions { display: flex; align-items: center; gap: 6px; }
     .icon-pill {
       background: var(--koo-soft); border: 1px solid var(--koo); color: var(--text);
-      border-radius: 16px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 16px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
-    /* Views */
     .view { display: none; padding: 12px; }
     .view.active { display: block; }
 
@@ -80,13 +83,12 @@
     }
     .search-box:focus { border-color: var(--koo); }
 
-    /* Cards */
     .card {
       background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px;
-      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); position: relative;
     }
 
-    /* Poem Card */
+    /* Poem/Post Card */
     .poem-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
     .author-link { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--koo); background: #475569; }
@@ -99,13 +101,16 @@
     }
     .follow-mini-btn.following { background: var(--bg); border-color: var(--border); color: var(--muted); }
 
-    .badges-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .badges-row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
     .badge { font-size: 11px; padding: 2px 9px; border-radius: 10px; font-weight: 600; }
     .badge-cat { background: #FEF3C7; color: #92400E; }
     .badge-lang { background: #E0F2FE; color: #075985; }
+    .badge-mode { background: #EDE9FE; color: #5B21B6; }
 
-    /* Multi-page poem reader */
     .poem-text { font-size: 15.5px; line-height: 1.75; white-space: pre-wrap; margin-bottom: 10px; color: var(--text-body); }
+    .hashtag-link { color: var(--hash); font-weight: 700; cursor: pointer; }
+    .hashtag-link:hover { text-decoration: underline; }
+
     .page-nav {
       display: flex; align-items: center; justify-content: space-between;
       background: var(--bg); padding: 6px 10px; border-radius: 10px; margin-bottom: 10px; font-size: 12px;
@@ -128,7 +133,6 @@
     .act-btn.saved { color: #D97706; font-weight: 700; }
     .act-btn.speaking { color: #10B981; font-weight: 700; }
 
-    /* Comments */
     .comments-box { display: none; margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 10px; }
     .comments-box.open { display: block; }
     .comment-form { display: flex; gap: 6px; margin-bottom: 8px; }
@@ -160,11 +164,33 @@
     .cat-title { font-weight: 700; font-size: 14px; }
     .cat-count { font-size: 11px; color: var(--muted); }
 
-    /* Account / Profile Page */
+    /* Account / Profile Page & 3-Dots Menu */
     .profile-banner {
       background: linear-gradient(135deg, #FACD00, #F59E0B);
-      height: 85px; border-radius: 16px 16px 0 0; margin: -14px -14px 0;
+      height: 88px; border-radius: 16px 16px 0 0; margin: -14px -14px 0; position: relative;
     }
+    .dots-menu-btn {
+      position: absolute; top: 10px; right: 10px; width: 34px; height: 34px;
+      border-radius: 50%; border: none; background: rgba(255,255,255,0.9);
+      color: #111827; font-size: 20px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .dots-dropdown {
+      position: absolute; top: 48px; right: 10px; z-index: 80;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      width: 230px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); display: none; overflow: hidden;
+    }
+    .dots-dropdown.open { display: block; }
+    .dd-item {
+      width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--border);
+      padding: 11px 14px; font-size: 13.5px; font-weight: 600; color: var(--text);
+      cursor: pointer; display: flex; align-items: center; gap: 8px;
+    }
+    .dd-item:last-child { border-bottom: none; }
+    .dd-item:hover { background: var(--koo-soft); }
+    .dd-item.danger { color: var(--danger); }
+
     .profile-head { display: flex; justify-content: space-between; align-items: flex-end; margin-top: -32px; margin-bottom: 10px; }
     .profile-avatar { width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--card); object-fit: cover; background: #fff; }
     .stats-grid {
@@ -174,13 +200,12 @@
     .stat-num { font-size: 18px; font-weight: 700; }
     .stat-label { font-size: 11px; color: var(--muted); }
 
-    /* Buttons */
     .btn { border: none; border-radius: 20px; padding: 8px 16px; font-weight: 700; font-size: 13px; cursor: pointer; }
     .btn-koo { background: var(--koo); color: #000; }
     .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--text); }
     .btn-danger { background: #FEE2E2; color: var(--danger); }
 
-    /* Floating '+' Button RIGHT ABOVE Bottom-Right Account Tab */
+    /* Floating '+' Button */
     .fab-wrapper {
       position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 480px; pointer-events: none; z-index: 70;
@@ -194,7 +219,7 @@
     }
     .fab-plus:active { transform: scale(0.92); }
 
-    /* Bottom Navigation Bar */
+    /* Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 480px; height: 62px; background: var(--card);
@@ -228,6 +253,13 @@
       display: flex; justify-content: space-between; align-items: center;
       padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
     }
+    .mode-chooser-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+    .mode-card {
+      background: var(--bg); border: 2px solid var(--border); border-radius: 16px;
+      padding: 18px 12px; text-align: center; cursor: pointer; transition: 0.15s;
+    }
+    .mode-card:hover { border-color: var(--koo); background: var(--koo-soft); }
+
     .page-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; align-items: center; }
     .page-tab {
       padding: 5px 12px; border-radius: 14px; border: 1px solid var(--border);
@@ -236,12 +268,12 @@
     }
     .page-tab.active { background: var(--koo); border-color: var(--koo); color: #000; }
     .composer-textarea {
-      width: 100%; min-height: 160px; padding: 12px; border-radius: 12px;
+      width: 100%; min-height: 150px; padding: 12px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--bg); color: var(--text);
       font-size: 15px; resize: none; outline: none; line-height: 1.6;
     }
     .composer-textarea:focus { border-color: var(--koo); }
-    .char-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 6px 0 12px; }
+    .char-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 6px 0 10px; }
     .char-row.limit-near { color: var(--danger); font-weight: 700; }
 
     .form-group { margin-bottom: 12px; }
@@ -251,12 +283,16 @@
       background: var(--bg); color: var(--text); font-size: 14px; outline: none;
     }
 
-    /* Quote Card Preview */
+    /* Search Account Result Card */
+    .acc-result {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px; background: var(--bg); border-radius: 12px; margin-bottom: 8px; cursor: pointer;
+    }
+
     #quoteCanvas { width: 100%; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 10px; }
     .theme-dots { display: flex; gap: 10px; justify-content: center; margin-bottom: 12px; }
     .theme-btn { padding: 6px 12px; border-radius: 16px; border: 1px solid var(--border); cursor: pointer; font-size: 12px; font-weight: 700; }
 
-    /* Toast */
     .toast {
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
       background: #111827; color: #fff; padding: 8px 16px; border-radius: 20px;
@@ -268,7 +304,7 @@
 <body>
 
 <div class="app-shell">
-  <!-- TOP HEADER WITH KOO SYMBOL -->
+  <!-- TOP HEADER WITH KOO LOGO & RIGHT-TOP SEARCH -->
   <header class="app-header">
     <div class="brand">
       <div class="koo-logo" title="KaviKoo">
@@ -281,6 +317,7 @@
     <div class="header-actions">
       <button id="darkModeBtn" class="icon-pill" title="Dark Mode">🌙</button>
       <button id="langToggleBtn" class="icon-pill">తె / EN</button>
+      <button id="topSearchBtn" class="icon-pill" title="Search">🔍</button>
     </div>
   </header>
 
@@ -290,16 +327,22 @@
       <button class="chip active" data-filter="all" data-i18n="all">అన్నీ</button>
       <button class="chip" data-filter="trending" data-i18n="trendingTab">🔥 ట్రెండింగ్</button>
       <button class="chip" data-filter="following" data-i18n="followingTab">ఫాలోయింగ్</button>
+      <button class="chip" data-filter="poem" data-i18n="poemsOnly">✍️ కవితలు</button>
+      <button class="chip" data-filter="post" data-i18n="postsOnly">📝 పోస్ట్స్</button>
       <button class="chip" data-filter="te">తెలుగు</button>
       <button class="chip" data-filter="en">English</button>
       <button class="chip" data-filter="saved" data-i18n="savedTab">🔖 సేవ్</button>
+    </div>
+    <div id="activeTagBanner" class="card hidden" style="padding:10px 14px; display:flex; justify-content:space-between; align-items:center; background:var(--koo-soft);">
+      <span id="activeTagLabel" style="font-weight:700; font-size:13px;"></span>
+      <button id="clearTagBtn" class="btn btn-outline" style="padding:4px 10px; font-size:11px;">✕ క్లియర్</button>
     </div>
     <div id="homeFeed"></div>
   </section>
 
   <!-- 2. CATEGORIES & TOP POETS TAB -->
   <section id="view-categories" class="view">
-    <input type="text" id="searchInput" class="search-box" placeholder="🔍 కవితలు లేదా కవుల పేరుతో వెతకండి..." />
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 కవితలు, #హ్యాష్‌ట్యాగ్ లేదా కవుల పేరుతో వెతకండి..." />
     
     <h3 style="font-size:14px; margin-bottom:8px;" data-i18n="topPoetsTitle">🏆 టాప్ కవులు (Top Poets)</h3>
     <div class="top-poets-strip" id="topPoetsStrip"></div>
@@ -324,13 +367,19 @@
 
     <div id="accountProfile" class="hidden">
       <div class="card">
-        <div class="profile-banner"></div>
+        <div class="profile-banner">
+          <button id="accountMenuBtn" class="dots-menu-btn" title="More Options">⋮</button>
+          <div id="accountDropdown" class="dots-dropdown">
+            <button class="dd-item" id="menuInviteBtn">📩 <span data-i18n="inviteFriends">ఇన్వైట్ ఫ్రెండ్స్</span></button>
+            <button class="dd-item" id="menuChangePicBtn">🖼️ <span data-i18n="changePic">చేంజ్ ప్రొఫైల్ పిక్చర్</span></button>
+            <button class="dd-item" id="menuChangeUserBtn">🆔 <span data-i18n="changeUser">చేంజ్ యూజర్‌నేమ్</span></button>
+            <button class="dd-item" id="menuChangeNameBtn">✏️ <span data-i18n="changeAccName">చేంజ్ అకౌంట్ నేమ్</span></button>
+            <button class="dd-item danger" id="menuLogoutBtn">🚪 <span data-i18n="logout">లాగౌట్</span></button>
+          </div>
+        </div>
         <div class="profile-head">
           <img id="myAvatar" class="profile-avatar" src="" alt="avatar" />
-          <div style="display:flex; gap:6px;">
-            <button id="editProfileOpenBtn" class="btn btn-outline" data-i18n="editProfile">✏️ పేరు ఎడిట్</button>
-            <button id="logoutBtn" class="btn btn-danger" data-i18n="logout">లాగౌట్</button>
-          </div>
+          <button id="editProfileQuickBtn" class="btn btn-outline" data-i18n="editProfile">✏️ ఎడిట్ ప్రొఫైల్</button>
         </div>
         <h2 id="myChannelName" style="font-size:19px; display:flex; align-items:center; gap:6px;">-</h2>
         <div id="myHandle" style="font-size:13px; color:var(--muted); margin-bottom:4px;">@kavi</div>
@@ -339,7 +388,7 @@
         <div class="stats-grid">
           <div>
             <div id="statPoems" class="stat-num">0</div>
-            <div class="stat-label" data-i18n="poemsCount">కవితలు</div>
+            <div class="stat-label" data-i18n="poemsCount">పోస్ట్స్ / కవితలు</div>
           </div>
           <div>
             <div id="statFollowers" class="stat-num">0</div>
@@ -353,7 +402,7 @@
       </div>
 
       <div class="chips-row" id="myProfileTabs">
-        <button class="chip active" data-ptab="mine" data-i18n="myPoems">నా కవితలు</button>
+        <button class="chip active" data-ptab="mine" data-i18n="myPoems">నా పోస్ట్స్ & కవితలు</button>
         <button class="chip" data-ptab="saved" data-i18n="savedTab">🔖 సేవ్</button>
       </div>
       <div id="myPoemsFeed"></div>
@@ -362,7 +411,7 @@
 
   <!-- FLOATING '+' BUTTON RIGHT ABOVE ACCOUNT ICON -->
   <div class="fab-wrapper">
-    <button id="openComposerBtn" class="fab-plus" title="కవిత రాయండి">+</button>
+    <button id="openComposerBtn" class="fab-plus" title="రాయండి">+</button>
   </div>
 
   <!-- BOTTOM NAVIGATION BAR -->
@@ -382,21 +431,55 @@
   </nav>
 </div>
 
-<!-- COMPOSER MODAL -->
+<!-- MODE CHOOSER MODAL (Post Mode vs Kavitha Mode) -->
+<div id="modeChooserModal" class="modal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <button id="closeModeModal" class="btn btn-outline">✕</button>
+      <strong data-i18n="chooseModeTitle">ఏమి రాయాలనుకుంటున్నారు?</strong>
+      <div style="width:36px;"></div>
+    </div>
+    <div class="mode-chooser-grid">
+      <div id="choosePostModeBtn" class="mode-card">
+        <div style="font-size:34px; margin-bottom:6px;">📝</div>
+        <div style="font-weight:700; font-size:15px;" data-i18n="postModeName">పోస్ట్ మోడ్</div>
+        <div style="font-size:11px; color:var(--muted); margin-top:4px;" data-i18n="postModeSub">చిన్న ఆలోచనలు, కోట్స్ (#హ్యాష్‌ట్యాగ్స్)</div>
+      </div>
+      <div id="choosePoemModeBtn" class="mode-card">
+        <div style="font-size:34px; margin-bottom:6px;">✍️</div>
+        <div style="font-weight:700; font-size:15px;" data-i18n="poemModeName">కవిత మోడ్</div>
+        <div style="font-size:11px; color:var(--muted); margin-top:4px;" data-i18n="poemModeSub">1000 అక్షరాలు + మరిన్ని పేజీలు</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPOSER MODAL (Text + Hashtags ONLY, No Photo/Video/Audio upload) -->
 <div id="composerModal" class="modal">
   <div class="modal-sheet">
     <div class="modal-header">
       <button id="closeComposerBtn" class="btn btn-outline">✕</button>
-      <strong data-i18n="writePoem">కొత్త కవిత రాయండి</strong>
+      <strong id="composerTitle">కొత్త కవిత</strong>
       <button id="addPageBtn" class="btn btn-koo" style="padding:6px 12px;">+ పేజీ</button>
     </div>
 
     <div class="page-tabs" id="composerPageTabs"></div>
 
-    <textarea id="composerTextarea" class="composer-textarea" maxlength="1000" placeholder="మీ కవితను ఇక్కడ రాయండి... (ఒక్కో పేజీకి 1000 అక్షరాలు)"></textarea>
+    <textarea id="composerTextarea" class="composer-textarea" maxlength="1000" placeholder="మీ కవిత లేదా పోస్ట్ రాయండి... (#తెలుగు #ప్రేమ ఇలా హ్యాష్‌ట్యాగ్ వాడొచ్చు)"></textarea>
     <div class="char-row" id="charCounterRow">
       <span id="pageIndicator">పేజీ 1</span>
       <span id="charCounter">0 / 1000</span>
+    </div>
+
+    <!-- Quick Hashtag Suggestions -->
+    <div style="font-size:11px; color:var(--muted); margin-bottom:5px;" data-i18n="quickTagsLbl">త్వరిత హ్యాష్‌ట్యాగ్స్ (నొక్కి యాడ్ చేయండి):</div>
+    <div class="chips-row" id="quickHashtags">
+      <button type="button" class="chip" data-addtag="#తెలుగు">#తెలుగు</button>
+      <button type="button" class="chip" data-addtag="#కవిత">#కవిత</button>
+      <button type="button" class="chip" data-addtag="#ప్రేమ">#ప్రేమ</button>
+      <button type="button" class="chip" data-addtag="#జీవితం">#జీవితం</button>
+      <button type="button" class="chip" data-addtag="#స్ఫూర్తి">#స్ఫూర్తి</button>
+      <button type="button" class="chip" data-addtag="#TeluguPoetry">#TeluguPoetry</button>
     </div>
 
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
@@ -414,8 +497,41 @@
     </div>
 
     <button id="publishPoemBtn" class="btn btn-koo" style="width:100%; padding:12px; font-size:15px;" data-i18n="publish">
-      కవిత పోస్ట్ చేయండి 🚀
+      పోస్ట్ చేయండి 🚀
     </button>
+  </div>
+</div>
+
+<!-- GLOBAL SEARCH MODAL (Search Posts, Poems, Hashtags & Accounts) -->
+<div id="searchModal" class="modal">
+  <div class="modal-sheet" style="min-height:75vh;">
+    <div class="modal-header">
+      <button id="closeSearchModal" class="btn btn-outline">✕</button>
+      <strong data-i18n="searchTitle">వెతకండి (Search)</strong>
+      <div style="width:36px;"></div>
+    </div>
+    <input type="text" id="globalSearchInput" class="search-box" placeholder="🔍 కవితలు, పోస్ట్స్, #హ్యాష్‌ట్యాగ్ లేదా @అకౌంట్..." />
+    <div id="trendingTagsBar" class="chips-row"></div>
+    <div id="searchResultsArea"></div>
+  </div>
+</div>
+
+<!-- CHANGE PROFILE PICTURE MODAL (₹0 Client-Side Compression) -->
+<div id="photoModal" class="modal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <button id="closePhotoModal" class="btn btn-outline">✕</button>
+      <strong data-i18n="changePic">చేంజ్ ప్రొఫైల్ పిక్చర్</strong>
+      <button id="savePhotoBtn" class="btn btn-koo" data-i18n="save">సేవ్</button>
+    </div>
+    <div style="text-align:center; padding:10px 0;">
+      <img id="photoPreview" class="profile-avatar" style="width:96px;height:96px;border-color:var(--koo);margin-bottom:12px;" src="" alt="">
+      <div style="margin-bottom:12px;">
+        <input type="file" id="photoFileInput" accept="image/*" class="hidden" />
+        <button id="pickGalleryBtn" class="btn btn-koo">📱 ఫోన్ గ్యాలరీ నుండి ఎంచుకోండి</button>
+      </div>
+      <button id="resetGooglePicBtn" class="btn btn-outline" style="font-size:12px;">🔄 పాత Google ఫోటో పెట్టు</button>
+    </div>
   </div>
 </div>
 
@@ -445,15 +561,15 @@
   <div class="modal-sheet">
     <div class="modal-header">
       <button id="closeEditModal" class="btn btn-outline">✕</button>
-      <strong data-i18n="editProfileTitle">ఛానల్ / అకౌంట్ ఎడిట్</strong>
+      <strong data-i18n="editProfileTitle">అకౌంట్ వివరాలు ఎడిట్</strong>
       <button id="saveProfileBtn" class="btn btn-koo" data-i18n="save">సేవ్</button>
     </div>
     <div class="form-group">
-      <label data-i18n="channelNameLbl">ఛానల్ / అకౌంట్ పేరు</label>
+      <label data-i18n="channelNameLbl">అకౌంట్ / ఛానల్ పేరు</label>
       <input type="text" id="editChannelName" class="form-control" maxlength="40" />
     </div>
     <div class="form-group">
-      <label>Handle (@username)</label>
+      <label data-i18n="usernameLbl">యూజర్‌నేమ్ (@username)</label>
       <input type="text" id="editHandle" class="form-control" maxlength="25" />
     </div>
     <div class="form-group">
@@ -514,31 +630,39 @@
   const i18n = {
     te: {
       appTitle: "కవికూ", navHome: "హోమ్", navCats: "కేటగిరీలు", navAccount: "అకౌంట్",
-      all: "అన్నీ", trendingTab: "🔥 ట్రెండింగ్", followingTab: "ఫాలోయింగ్", savedTab: "🔖 సేవ్",
+      all: "అన్నీ", trendingTab: "🔥 ట్రెండింగ్", followingTab: "ఫాలోయింగ్", poemsOnly: "✍️ కవితలు", postsOnly: "📝 పోస్ట్స్", savedTab: "🔖 సేవ్",
       topPoetsTitle: "🏆 టాప్ కవులు (Top Poets)", quoteCardTitle: "WhatsApp స్టేటస్ కార్డ్",
       welcomeTitle: "కవికూ లోకి స్వాగతం!",
       welcomeSub: "మీ సొంత కవితల ఛానల్ ప్రారంభించండి, కవులను ఫాలో అవ్వండి, లైక్స్ & కామెంట్స్ పొందండి.",
-      editProfile: "✏️ పేరు ఎడిట్", logout: "లాగౌట్",
-      poemsCount: "కవితలు", followers: "ఫాలోవర్స్", following: "ఫాలోయింగ్",
-      myPoems: "నా కవితలు", writePoem: "కొత్త కవిత రాయండి", selectCat: "కేటగిరీ",
-      selectLang: "భాష (Language)", publish: "కవిత పోస్ట్ చేయండి 🚀",
-      editProfileTitle: "ఛానల్ / అకౌంట్ ఎడిట్", save: "సేవ్",
-      channelNameLbl: "ఛానల్ / అకౌంట్ పేరు", bioLbl: "మీ గురించి (Bio)",
-      searchPh: "🔍 కవితలు లేదా కవుల పేరుతో వెతకండి..."
+      editProfile: "✏️ ఎడిట్ ప్రొఫైల్", logout: "లాగౌట్",
+      inviteFriends: "ఇన్వైట్ ఫ్రెండ్స్", changePic: "చేంజ్ ప్రొఫైల్ పిక్చర్", changeUser: "చేంజ్ యూజర్‌నేమ్", changeAccName: "చేంజ్ అకౌంట్ నేమ్",
+      poemsCount: "పోస్ట్స్ / కవితలు", followers: "ఫాలోవర్స్", following: "ఫాలోయింగ్",
+      myPoems: "నా పోస్ట్స్ & కవితలు", selectCat: "కేటగిరీ", selectLang: "భాష (Language)", publish: "పోస్ట్ చేయండి 🚀",
+      editProfileTitle: "అకౌంట్ వివరాలు ఎడిట్", save: "సేవ్",
+      channelNameLbl: "అకౌంట్ / ఛానల్ పేరు", usernameLbl: "యూజర్‌నేమ్ (@username)", bioLbl: "మీ గురించి (Bio)",
+      searchPh: "🔍 కవితలు, #హ్యాష్‌ట్యాగ్ లేదా కవుల పేరుతో వెతకండి...",
+      searchTitle: "వెతకండి (Search)", chooseModeTitle: "ఏమి రాయాలనుకుంటున్నారు?",
+      postModeName: "పోస్ట్ మోడ్", postModeSub: "చిన్న ఆలోచనలు, కోట్స్ (#హ్యాష్‌ట్యాగ్స్)",
+      poemModeName: "కవిత మోడ్", poemModeSub: "1000 అక్షరాలు + మరిన్ని పేజీలు",
+      quickTagsLbl: "త్వరిత హ్యాష్‌ట్యాగ్స్ (నొక్కి యాడ్ చేయండి):"
     },
     en: {
       appTitle: "KaviKoo", navHome: "Home", navCats: "Categories", navAccount: "Account",
-      all: "All", trendingTab: "🔥 Trending", followingTab: "Following", savedTab: "🔖 Saved",
+      all: "All", trendingTab: "🔥 Trending", followingTab: "Following", poemsOnly: "✍️ Poems", postsOnly: "📝 Posts", savedTab: "🔖 Saved",
       topPoetsTitle: "🏆 Top Poets", quoteCardTitle: "WhatsApp Status Card",
       welcomeTitle: "Welcome to KaviKoo!",
       welcomeSub: "Start your own poetry channel, follow poets, and get likes & comments.",
-      editProfile: "✏️ Edit Name", logout: "Logout",
-      poemsCount: "Poems", followers: "Followers", following: "Following",
-      myPoems: "My Poems", writePoem: "Write New Poem", selectCat: "Category",
-      selectLang: "Language", publish: "Publish Poem 🚀",
-      editProfileTitle: "Edit Channel / Account", save: "Save",
-      channelNameLbl: "Channel / Account Name", bioLbl: "Bio",
-      searchPh: "🔍 Search poems or poets..."
+      editProfile: "✏️ Edit Profile", logout: "Logout",
+      inviteFriends: "Invite Friends", changePic: "Change Profile Picture", changeUser: "Change Username", changeAccName: "Change Account Name",
+      poemsCount: "Posts / Poems", followers: "Followers", following: "Following",
+      myPoems: "My Posts & Poems", selectCat: "Category", selectLang: "Language", publish: "Publish 🚀",
+      editProfileTitle: "Edit Account Details", save: "Save",
+      channelNameLbl: "Account / Channel Name", usernameLbl: "Username (@username)", bioLbl: "Bio",
+      searchPh: "🔍 Search poems, #hashtags, or poets...",
+      searchTitle: "Search Everything", chooseModeTitle: "What do you want to create?",
+      postModeName: "Post Mode", postModeSub: "Short thoughts, quotes & #hashtags",
+      poemModeName: "Kavitha Mode", poemModeSub: "1000 chars per page + multi-page",
+      quickTagsLbl: "Quick Hashtags (tap to add):"
     }
   };
 
@@ -555,16 +679,20 @@
   let myProfile = null;
   let allPoems = [];
   let usersCache = {};
+  let usersLoaded = false;
   let homeFilter = "all";
+  let activeHashtag = "";
   let selectedCat = "All";
   let profileTab = "mine";
   let savedPoemIds = JSON.parse(localStorage.getItem("kavikoo_saved") || "[]");
   let poemPageState = {};
+  let composerMode = "poem"; // 'post' or 'poem'
   let composerPages = [""];
   let activeComposerPage = 0;
   let speakingPoemId = null;
   let activeQuotePoem = null;
   let activeQuoteTheme = "yellow";
+  let pendingAvatarDataUrl = "";
 
   const esc = (s = "") => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   const showToast = (msg) => {
@@ -572,6 +700,23 @@
     t.textContent = msg; t.style.display = "block";
     setTimeout(() => t.style.display = "none", 2600);
   };
+
+  // Format text safely with clickable #hashtags (Telugu + English)
+  function formatWithHashtags(rawText) {
+    const safe = esc(rawText);
+    return safe.replace(/(^|[\s\n])#([a-zA-Z0-9_\u0C00-\u0C7F]+)/g,
+      '$1<span class="hashtag-link" data-tag="#$2">#$2</span>');
+  }
+
+  function extractHashtags(pages) {
+    const tags = new Set();
+    const re = /(?:^|[\s\n])#([a-zA-Z0-9_\u0C00-\u0C7F]+)/g;
+    pages.forEach(p => {
+      let m;
+      while ((m = re.exec(p)) !== null) tags.add("#" + m[1].toLowerCase());
+    });
+    return Array.from(tags);
+  }
 
   function applyDarkMode() {
     document.body.classList.toggle("dark", isDark);
@@ -611,8 +756,12 @@
   }
   document.querySelectorAll(".nav-item").forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
 
+  // Auth
   document.getElementById("googleSignInBtn").onclick = () => signInWithPopup(auth, provider).catch(e => alert(e.message));
-  document.getElementById("logoutBtn").onclick = () => signOut(auth);
+  document.getElementById("menuLogoutBtn").onclick = () => {
+    document.getElementById("accountDropdown").classList.remove("open");
+    signOut(auth);
+  };
 
   onAuthStateChanged(auth, async (user) => {
     currentUser = user;
@@ -672,17 +821,88 @@
     renderMyPoemsFeed();
   }
 
-  document.getElementById("editProfileOpenBtn").onclick = () => {
+  // Account 3-Dots Dropdown Menu
+  const accBtn = document.getElementById("accountMenuBtn");
+  const accDd = document.getElementById("accountDropdown");
+  accBtn.onclick = (e) => { e.stopPropagation(); accDd.classList.toggle("open"); };
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#accountDropdown") && !e.target.closest("#accountMenuBtn")) accDd.classList.remove("open");
+  });
+
+  // 1) Invite Friends
+  document.getElementById("menuInviteBtn").onclick = () => {
+    accDd.classList.remove("open");
+    const inviteText = `✍️ కవికూ (KaviKoo) యాప్ లో కవితలు చదవండి, మీ కవితలు పోస్ట్ చేయండి!\n👉 https://suhruddarsanpamuru-ui.github.io/Koo/`;
+    if (navigator.share) navigator.share({ title: "కవికూ (KaviKoo)", text: inviteText }).catch(() => {});
+    else { navigator.clipboard.writeText(inviteText); showToast("ఇన్వైట్ లింక్ కాపీ అయింది! 📩"); }
+  };
+
+  // 2) Change Profile Picture (Auto-compressed 128x128 JPEG stored free in Firestore)
+  const photoModal = document.getElementById("photoModal");
+  document.getElementById("menuChangePicBtn").onclick = () => {
+    accDd.classList.remove("open");
+    pendingAvatarDataUrl = myProfile?.photoURL || "";
+    document.getElementById("photoPreview").src = pendingAvatarDataUrl || "https://via.placeholder.com/96";
+    photoModal.classList.add("open");
+  };
+  document.getElementById("closePhotoModal").onclick = () => photoModal.classList.remove("open");
+  document.getElementById("pickGalleryBtn").onclick = () => document.getElementById("photoFileInput").click();
+
+  document.getElementById("photoFileInput").onchange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = 128; c.height = 128;
+        const ctx = c.getContext("2d");
+        const min = Math.min(img.width, img.height);
+        const sx = (img.width - min) / 2, sy = (img.height - min) / 2;
+        ctx.drawImage(img, sx, sy, min, min, 0, 0, 128, 128);
+        pendingAvatarDataUrl = c.toDataURL("image/jpeg", 0.72);
+        document.getElementById("photoPreview").src = pendingAvatarDataUrl;
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  document.getElementById("resetGooglePicBtn").onclick = () => {
+    pendingAvatarDataUrl = currentUser?.photoURL || "";
+    document.getElementById("photoPreview").src = pendingAvatarDataUrl || "https://via.placeholder.com/96";
+  };
+
+  document.getElementById("savePhotoBtn").onclick = async () => {
+    if (!pendingAvatarDataUrl) return photoModal.classList.remove("open");
+    const batch = writeBatch(db);
+    batch.update(doc(db, "users", currentUser.uid), { photoURL: pendingAvatarDataUrl });
+    allPoems.filter(p => p.uid === currentUser.uid).forEach(p => {
+      batch.update(doc(db, "poems", p.id), { authorPhoto: pendingAvatarDataUrl });
+    });
+    await batch.commit();
+    photoModal.classList.remove("open");
+    showToast("ప్రొఫైల్ పిక్చర్ మారింది! 🖼️");
+  };
+
+  // 3) Edit Account Name / Username / Bio
+  function openEditModal(focusFieldId) {
+    accDd.classList.remove("open");
     document.getElementById("editChannelName").value = myProfile.channelName || "";
     document.getElementById("editHandle").value = myProfile.handle || "";
     document.getElementById("editBio").value = myProfile.bio || "";
     document.getElementById("editProfileModal").classList.add("open");
-  };
+    if (focusFieldId) setTimeout(() => document.getElementById(focusFieldId).focus(), 180);
+  }
+  document.getElementById("editProfileQuickBtn").onclick = () => openEditModal();
+  document.getElementById("menuChangeUserBtn").onclick = () => openEditModal("editHandle");
+  document.getElementById("menuChangeNameBtn").onclick = () => openEditModal("editChannelName");
   document.getElementById("closeEditModal").onclick = () => document.getElementById("editProfileModal").classList.remove("open");
 
   document.getElementById("saveProfileBtn").onclick = async () => {
     const newName = document.getElementById("editChannelName").value.trim();
-    let newHandle = document.getElementById("editHandle").value.trim();
+    let newHandle = document.getElementById("editHandle").value.trim().replace(/\s+/g, "");
     const newBio = document.getElementById("editBio").value.trim();
     if (!newName) return showToast("పేరు ఖాళీగా ఉంచకండి!");
     if (newHandle && !newHandle.startsWith("@")) newHandle = "@" + newHandle;
@@ -694,22 +914,49 @@
     });
     await batch.commit();
     document.getElementById("editProfileModal").classList.remove("open");
-    showToast(uiLang === "te" ? "ఛానల్ వివరాలు అప్డేట్ అయ్యాయి!" : "Profile updated!");
+    showToast(uiLang === "te" ? "అకౌంట్ వివరాలు అప్డేట్ అయ్యాయి!" : "Account updated!");
   };
 
+  // '+' Button -> Mode Chooser (Post Mode vs Kavitha Mode)
+  const modeModal = document.getElementById("modeChooserModal");
   const composerModal = document.getElementById("composerModal");
   const composerTextarea = document.getElementById("composerTextarea");
 
   document.getElementById("openComposerBtn").onclick = () => {
     if (!currentUser) {
       switchTab("account");
-      return showToast(uiLang === "te" ? "కవిత రాయడానికి ముందుగా సైన్ ఇన్ అవ్వండి!" : "Please sign in first!");
+      return showToast(uiLang === "te" ? "రాయడానికి ముందుగా సైన్ ఇన్ అవ్వండి!" : "Please sign in first!");
     }
+    modeModal.classList.add("open");
+  };
+  document.getElementById("closeModeModal").onclick = () => modeModal.classList.remove("open");
+
+  function openComposerWithMode(mode) {
+    composerMode = mode;
+    modeModal.classList.remove("open");
     composerPages = [""];
     activeComposerPage = 0;
+
+    const addPageBtn = document.getElementById("addPageBtn");
+    const pageTabs = document.getElementById("composerPageTabs");
+    const titleEl = document.getElementById("composerTitle");
+
+    if (mode === "post") {
+      titleEl.textContent = uiLang === "te" ? "📝 కొత్త పోస్ట్" : "📝 New Post";
+      addPageBtn.classList.add("hidden");
+      pageTabs.classList.add("hidden");
+      composerTextarea.placeholder = uiLang === "te" ? "మీ ఆలోచనను పోస్ట్ చేయండి... (#తెలుగు #కోట్ ఇలా హ్యాష్‌ట్యాగ్ వాడొచ్చు)" : "Write your post... (use #hashtags)";
+    } else {
+      titleEl.textContent = uiLang === "te" ? "✍️ కొత్త కవిత" : "✍️ New Kavitha";
+      addPageBtn.classList.remove("hidden");
+      pageTabs.classList.remove("hidden");
+      composerTextarea.placeholder = uiLang === "te" ? "మీ కవితను ఇక్కడ రాయండి... (పేజీకి 1000 అక్షరాలు + హ్యాష్‌ట్యాగ్స్)" : "Write your poem... (1000 chars/page + #hashtags)";
+    }
     renderComposerPages();
     composerModal.classList.add("open");
-  };
+  }
+  document.getElementById("choosePostModeBtn").onclick = () => openComposerWithMode("post");
+  document.getElementById("choosePoemModeBtn").onclick = () => openComposerWithMode("poem");
   document.getElementById("closeComposerBtn").onclick = () => composerModal.classList.remove("open");
 
   function renderComposerPages() {
@@ -725,7 +972,9 @@
 
   function updateCharCount() {
     const len = composerTextarea.value.length;
-    document.getElementById("pageIndicator").textContent = `${uiLang === 'te' ? 'పేజీ' : 'Page'} ${activeComposerPage + 1} / ${composerPages.length}`;
+    document.getElementById("pageIndicator").textContent = composerMode === "post"
+      ? (uiLang === "te" ? "📝 పోస్ట్" : "📝 Post")
+      : `${uiLang === 'te' ? 'పేజీ' : 'Page'} ${activeComposerPage + 1} / ${composerPages.length}`;
     document.getElementById("charCounter").textContent = `${len} / 1000`;
     document.getElementById("charCounterRow").classList.toggle("limit-near", len >= 950);
   }
@@ -733,7 +982,23 @@
   composerTextarea.oninput = () => {
     composerPages[activeComposerPage] = composerTextarea.value.slice(0, 1000);
     updateCharCount();
-    if (composerTextarea.value.length === 1000) showToast(uiLang === "te" ? "1000 అక్షరాలు పూర్తయ్యాయి! పైన '+ పేజీ' నొక్కండి." : "1000 chars reached! Tap '+ పేజీ'.");
+    if (composerTextarea.value.length === 1000 && composerMode === "poem") {
+      showToast(uiLang === "te" ? "1000 అక్షరాలు పూర్తయ్యాయి! పైన '+ పేజీ' నొక్కండి." : "1000 chars reached! Tap '+ పేజీ'.");
+    }
+  };
+
+  document.getElementById("quickHashtags").onclick = (e) => {
+    const btn = e.target.closest("[data-addtag]");
+    if (!btn) return;
+    const tag = btn.dataset.addtag;
+    const cur = composerTextarea.value;
+    const addition = (cur && !cur.endsWith(" ") && !cur.endsWith("\n") ? " " : "") + tag + " ";
+    if (cur.length + addition.length <= 1000) {
+      composerTextarea.value = cur + addition;
+      composerPages[activeComposerPage] = composerTextarea.value;
+      updateCharCount();
+      composerTextarea.focus();
+    }
   };
 
   document.getElementById("addPageBtn").onclick = () => {
@@ -758,13 +1023,16 @@
 
   document.getElementById("publishPoemBtn").onclick = async () => {
     const cleanPages = composerPages.map(p => p.trim()).filter(Boolean);
-    if (cleanPages.length === 0) return showToast(uiLang === "te" ? "దయచేసి కవిత రాయండి!" : "Please write something!");
+    if (cleanPages.length === 0) return showToast(uiLang === "te" ? "దయచేసి ఏదైనా రాయండి!" : "Please write something!");
 
+    const hashtags = extractHashtags(cleanPages);
     await addDoc(collection(db, "poems"), {
       uid: currentUser.uid,
       authorName: myProfile?.channelName || currentUser.displayName || "కవి",
       authorPhoto: myProfile?.photoURL || currentUser.photoURL || "",
+      postType: composerMode,
       pages: cleanPages,
+      hashtags,
       category: document.getElementById("postCategory").value,
       language: document.getElementById("postLang").value,
       likedBy: [],
@@ -772,21 +1040,109 @@
       createdAt: serverTimestamp()
     });
     composerModal.classList.remove("open");
-    showToast(uiLang === "te" ? "మీ కవిత పోస్ట్ అయింది! 🎉" : "Poem published! 🎉");
+    showToast(composerMode === "post" ? "పోస్ట్ పబ్లిష్ అయింది! 🎉" : "కవిత పబ్లిష్ అయింది! 🎉");
     switchTab("home");
   };
 
+  // Real-time Feed
   onSnapshot(query(collection(db, "poems"), orderBy("createdAt", "desc"), limit(120)), (snap) => {
     allPoems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderAllFeeds();
     renderProfileView();
   });
 
+  // Global Top-Right Search Modal (Posts, Poems, Hashtags & Accounts)
+  const searchModal = document.getElementById("searchModal");
+  const globalSearchInput = document.getElementById("globalSearchInput");
+
+  document.getElementById("topSearchBtn").onclick = async () => {
+    searchModal.classList.add("open");
+    setTimeout(() => globalSearchInput.focus(), 180);
+    if (!usersLoaded) {
+      const usnap = await getDocs(query(collection(db, "users"), limit(150)));
+      usnap.forEach(d => { usersCache[d.id] = d.data(); });
+      usersLoaded = true;
+    }
+    renderTrendingTags();
+    renderGlobalSearch();
+  };
+  document.getElementById("closeSearchModal").onclick = () => searchModal.classList.remove("open");
+  globalSearchInput.oninput = () => renderGlobalSearch();
+
+  function renderTrendingTags() {
+    const tagCount = {};
+    allPoems.forEach(p => (p.hashtags || []).forEach(t => { tagCount[t] = (tagCount[t] || 0) + 1; }));
+    const topTags = Object.entries(tagCount).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    document.getElementById("trendingTagsBar").innerHTML = topTags.map(([tag, cnt]) =>
+      `<button class="chip" data-searchtag="${esc(tag)}">${esc(tag)} (${cnt})</button>`
+    ).join("");
+  }
+
+  document.getElementById("trendingTagsBar").onclick = (e) => {
+    const btn = e.target.closest("[data-searchtag]");
+    if (!btn) return;
+    globalSearchInput.value = btn.dataset.searchtag;
+    renderGlobalSearch();
+  };
+
+  function renderGlobalSearch() {
+    const q = globalSearchInput.value.trim().toLowerCase();
+    const area = document.getElementById("searchResultsArea");
+    if (!q) {
+      area.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px;">
+        ${uiLang === 'te' ? 'పైన ఏదైనా పేరు, కవిత లేదా #హ్యాష్‌ట్యాగ్ టైప్ చేయండి' : 'Type a name, poem, post or #hashtag above'}
+      </div>`;
+      return;
+    }
+
+    // Search Accounts
+    const matchedAccounts = Object.values(usersCache).filter(u =>
+      (u.channelName || "").toLowerCase().includes(q) ||
+      (u.handle || "").toLowerCase().includes(q) ||
+      (u.bio || "").toLowerCase().includes(q)
+    ).slice(0, 10);
+
+    // Search Posts & Poems
+    const matchedPosts = allPoems.filter(p => {
+      const txt = (p.pages || [p.text || ""]).join(" ").toLowerCase();
+      const tags = (p.hashtags || []).join(" ").toLowerCase();
+      return txt.includes(q) || tags.includes(q) || (p.authorName || "").toLowerCase().includes(q);
+    });
+
+    let html = "";
+    if (matchedAccounts.length > 0) {
+      html += `<h4 style="font-size:13px; margin:6px 0 8px; color:var(--muted);">👤 అకౌంట్స్ (${matchedAccounts.length})</h4>`;
+      html += matchedAccounts.map(u => `
+        <div class="acc-result" data-open-poet="${u.uid}">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img class="avatar" src="${esc(u.photoURL || 'https://via.placeholder.com/40')}" alt="">
+            <div>
+              <div style="font-weight:700;font-size:14px;">${esc(u.channelName || 'కవి')} ${isPoetVerified(u.uid) ? VERIFIED_SVG : ''}</div>
+              <div style="font-size:11px;color:var(--muted);">${esc(u.handle || '')}</div>
+            </div>
+          </div>
+          <span style="font-size:12px;color:var(--hash);font-weight:700;">చూడు ▶</span>
+        </div>
+      `).join("");
+    }
+
+    html += `<h4 style="font-size:13px; margin:12px 0 8px; color:var(--muted);">📝 పోస్ట్స్ & కవితలు (${matchedPosts.length})</h4>`;
+    html += buildPoemsHTML(matchedPosts);
+    area.innerHTML = html;
+  }
+
+  // Filters
   document.getElementById("homeFilterBar").onclick = (e) => {
     if (!e.target.classList.contains("chip")) return;
     document.querySelectorAll("#homeFilterBar .chip").forEach(c => c.classList.remove("active"));
     e.target.classList.add("active");
     homeFilter = e.target.dataset.filter;
+    renderHomeFeed();
+  };
+
+  document.getElementById("clearTagBtn").onclick = () => {
+    activeHashtag = "";
+    document.getElementById("activeTagBanner").classList.add("hidden");
     renderHomeFeed();
   };
 
@@ -821,13 +1177,13 @@
     const counts = {};
     allPoems.forEach(p => { counts[p.category] = (counts[p.category] || 0) + 1; });
     document.getElementById("categoryGrid").innerHTML = [
-      { id: "All", icon: "📚", te: "అన్నీ", en: "All Poems", count: allPoems.length },
+      { id: "All", icon: "📚", te: "అన్నీ", en: "All", count: allPoems.length },
       ...CATEGORIES.map(c => ({ ...c, count: counts[c.id] || 0 }))
     ].map(c => `
       <div class="cat-card ${selectedCat === c.id ? 'selected' : ''}" data-cat="${c.id}">
         <div class="cat-icon">${c.icon}</div>
         <div class="cat-title">${c[uiLang]}</div>
-        <div class="cat-count">${c.count} ${uiLang === 'te' ? 'కవితలు' : 'poems'}</div>
+        <div class="cat-count">${c.count}</div>
       </div>
     `).join("");
   }
@@ -850,11 +1206,17 @@
 
   function renderHomeFeed() {
     let list = [...allPoems];
+    if (activeHashtag) {
+      const tagLow = activeHashtag.toLowerCase();
+      list = list.filter(p => (p.hashtags || []).includes(tagLow) || (p.pages || [p.text || ""]).join(" ").toLowerCase().includes(tagLow));
+    }
     if (homeFilter === "trending") {
       list.sort((a, b) => ((b.likedBy?.length || 0) * 2 + (b.commentsCount || 0)) - ((a.likedBy?.length || 0) * 2 + (a.commentsCount || 0)));
     } else if (homeFilter === "following") {
       const myFollowing = myProfile?.following || [];
       list = list.filter(p => myFollowing.includes(p.uid));
+    } else if (homeFilter === "poem" || homeFilter === "post") {
+      list = list.filter(p => (p.postType || "poem") === homeFilter);
     } else if (homeFilter === "te" || homeFilter === "en") {
       list = list.filter(p => (p.language || "te") === homeFilter);
     } else if (homeFilter === "saved") {
@@ -871,7 +1233,7 @@
     }
     const catObj = CATEGORIES.find(c => c.id === selectedCat);
     document.getElementById("catHeading").textContent = selectedCat === "All"
-      ? (uiLang === "te" ? "అన్ని కేటగిరీల కవితలు" : "All Category Poems")
+      ? (uiLang === "te" ? "అన్ని కేటగిరీల కవితలు & పోస్ట్స్" : "All Posts & Poems")
       : `${catObj?.icon || ''} ${catObj?.[uiLang] || selectedCat}`;
     document.getElementById("categoryFeed").innerHTML = buildPoemsHTML(list);
   }
@@ -887,7 +1249,7 @@
   function buildPoemsHTML(poems) {
     if (poems.length === 0) {
       return `<div class="card" style="text-align:center; color:var(--muted); padding:26px;">
-        ${uiLang === 'te' ? 'ఇక్కడ కవితలు లేవు ✍️' : 'No poems found ✍️'}
+        ${uiLang === 'te' ? 'ఇక్కడ పోస్ట్స్ / కవితలు లేవు ✍️' : 'Nothing here yet ✍️'}
       </div>`;
     }
     return poems.map(p => {
@@ -899,6 +1261,7 @@
       const isMine = currentUser && p.uid === currentUser.uid;
       const isFollowing = currentUser && (myProfile?.following || []).includes(p.uid);
       const isSpeaking = speakingPoemId === p.id;
+      const pType = p.postType || "poem";
       const catObj = CATEGORIES.find(c => c.id === p.category);
       const dateStr = p.createdAt?.toDate ? p.createdAt.toDate().toLocaleDateString(uiLang === 'te' ? 'te-IN' : 'en-IN') : (uiLang === 'te' ? 'ఇప్పుడే' : 'Just now');
 
@@ -919,11 +1282,12 @@
           </div>
 
           <div class="badges-row">
+            <span class="badge badge-mode">${pType === 'post' ? (uiLang === 'te' ? '📝 పోస్ట్' : '📝 Post') : (uiLang === 'te' ? '✍️ కవిత' : '✍️ Poem')}</span>
             <span class="badge badge-cat">${catObj ? catObj.icon + ' ' + catObj[uiLang] : esc(p.category)}</span>
             <span class="badge badge-lang">${p.language === 'en' ? 'English' : 'తెలుగు'}</span>
           </div>
 
-          <div class="poem-text">${esc(pages[curPage])}</div>
+          <div class="poem-text">${formatWithHashtags(pages[curPage])}</div>
 
           ${pages.length > 1 ? `
             <div class="page-nav">
@@ -963,6 +1327,7 @@
     }).join("");
   }
 
+  // Quote Card Canvas Renderer
   function drawQuoteCard(poem, theme = "yellow") {
     const canvas = document.getElementById("quoteCanvas");
     const ctx = canvas.getContext("2d");
@@ -1019,9 +1384,8 @@
     });
 
     const maxLines = 11;
-    const visibleLines = lines.slice(0, maxLines);
     let y = 270;
-    visibleLines.forEach((line, i) => {
+    lines.slice(0, maxLines).forEach((line, i) => {
       const out = (i === maxLines - 1 && lines.length > maxLines) ? line + "..." : line;
       ctx.fillText(out, 130, y);
       y += lineHeight;
@@ -1063,7 +1427,6 @@
       if (activeQuotePoem) drawQuoteCard(activeQuotePoem, activeQuoteTheme);
     };
   });
-
   document.getElementById("closeQuoteModal").onclick = () => document.getElementById("quoteModal").classList.remove("open");
 
   document.getElementById("downloadQuoteBtn").onclick = () => {
@@ -1087,7 +1450,21 @@
     });
   };
 
+  // Global Click Handler
   document.addEventListener("click", async (e) => {
+    // Hashtag click
+    const tagEl = e.target.closest(".hashtag-link");
+    if (tagEl) {
+      activeHashtag = tagEl.dataset.tag;
+      document.getElementById("activeTagLabel").textContent = `${activeHashtag} పోస్ట్స్ & కవితలు`;
+      document.getElementById("activeTagBanner").classList.remove("hidden");
+      searchModal.classList.remove("open");
+      document.getElementById("poetModal").classList.remove("open");
+      switchTab("home");
+      renderHomeFeed();
+      return;
+    }
+
     const prevBtn = e.target.closest(".p-prev");
     const nextBtn = e.target.closest(".p-next");
     if (prevBtn || nextBtn) {
@@ -1116,6 +1493,7 @@
 
     const poetTrigger = e.target.closest("[data-open-poet]");
     if (poetTrigger) {
+      searchModal.classList.remove("open");
       openPoetProfile(poetTrigger.dataset.openPoet);
       return;
     }
@@ -1181,8 +1559,8 @@
       const p = allPoems.find(x => x.id === shareBtn.dataset.pid);
       if (!p) return;
       const text = `${(p.pages || [p.text])[0]}\n\n— ${p.authorName} (KaviKoo App)`;
-      if (navigator.share) navigator.share({ title: "KaviKoo Poem", text }).catch(() => {});
-      else { navigator.clipboard.writeText(text); showToast("కవిత కాపీ అయింది! 📋"); }
+      if (navigator.share) navigator.share({ title: "KaviKoo", text }).catch(() => {});
+      else { navigator.clipboard.writeText(text); showToast("కాపీ అయింది! 📋"); }
       return;
     }
 
@@ -1215,7 +1593,7 @@
 
     const delBtn = e.target.closest(".del-poem-btn");
     if (delBtn) {
-      if (confirm(uiLang === "te" ? "ఈ కవితను డిలీట్ చేయాలా?" : "Delete this poem?")) {
+      if (confirm(uiLang === "te" ? "దీనిని డిలీట్ చేయాలా?" : "Delete this?")) {
         await deleteDoc(doc(db, "poems", delBtn.dataset.pid));
         showToast("డిలీట్ అయింది");
       }
@@ -1258,7 +1636,7 @@
         </button>
       </div>
       <div class="stats-grid">
-        <div><div class="stat-num">${poetPoems.length}</div><div class="stat-label">కవితలు</div></div>
+        <div><div class="stat-num">${poetPoems.length}</div><div class="stat-label">పోస్ట్స్ / కవితలు</div></div>
         <div><div class="stat-num">${(u.followers || []).length}</div><div class="stat-label">ఫాలోవర్స్</div></div>
         <div><div class="stat-num">${(u.following || []).length}</div><div class="stat-label">ఫాలోయింగ్</div></div>
       </div>
