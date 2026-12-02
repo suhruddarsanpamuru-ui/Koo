@@ -1,2 +1,2 @@
 # Koo
-It allows you to post poetries
+this is the clone web app for the India n twitter which allows you to post petries.
